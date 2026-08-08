@@ -32,12 +32,18 @@ import {
 import Link from "next/link"
 
 type AIModel = "deepseek" | "openrouter" | "auto"
+type BuilderTab = "chat" | "form" | "output"
 
 interface Message {
   id: string
   role: "user" | "assistant" | "system"
   content: string
   model?: string
+}
+
+interface ChatMessage {
+  role: "user" | "agent"
+  text: string
 }
 
 interface AiContractBuilderProps {
@@ -53,17 +59,30 @@ export function AiContractBuilder({ onContractSaved }: AiContractBuilderProps) {
   const [streamingContent, setStreamingContent] = useState("")
   const [status, setStatus] = useState<"idle" | "streaming" | "complete" | "error">("idle")
   const [messages, setMessages] = useState<Message[]>([])
-  const [activeTab, setActiveTab] = useState<"form" | "output">("form")
+  const [activeTab, setActiveTab] = useState<BuilderTab>("chat")
   const [copied, setCopied] = useState(false)
   const [usedModel, setUsedModel] = useState<string>("")
+  const [chatInput, setChatInput] = useState("")
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
+  const [chatHistory, setChatHistory] = useState<{ role: string; content: string }[]>([])
+  const [isThinking, setIsThinking] = useState(false)
+  const [agentConfidence, setAgentConfidence] = useState("")
+  const [agentError, setAgentError] = useState("")
   const { toast } = useToast()
   const outputRef = useRef<HTMLDivElement>(null)
+  const chatRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (outputRef.current && status === "streaming") {
       outputRef.current.scrollTop = outputRef.current.scrollHeight
     }
   }, [streamingContent, status])
+
+  useEffect(() => {
+    if (chatRef.current) {
+      chatRef.current.scrollTop = chatRef.current.scrollHeight
+    }
+  }, [chatMessages])
 
   const handleContractChange = (slug: string) => {
     const contract = contractTemplates.find((t) => t.slug === slug) || null
@@ -74,6 +93,87 @@ export function AiContractBuilder({ onContractSaved }: AiContractBuilderProps) {
     setStatus("idle")
     setActiveTab("form")
     setMessages([])
+  }
+
+  const handleAgentChatSend = async () => {
+    if (!chatInput.trim() || isThinking) return
+    const userMsg = chatInput.trim()
+    setChatMessages((prev) => [...prev, { role: "user", text: userMsg }])
+    setChatInput("")
+    setIsThinking(true)
+    setAgentError("")
+
+    try {
+      const response = await fetch("/api/agent/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: userMsg,
+          history: chatHistory,
+          user_is_artist: true,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`Agent returned ${response.status}`)
+      }
+
+      const data = await response.json()
+
+      const newHistory = [
+        ...chatHistory,
+        { role: "user", content: userMsg },
+        { role: "assistant", content: data.reply },
+      ]
+      setChatHistory(newHistory)
+      setChatMessages((prev) => [...prev, { role: "agent", text: data.reply }])
+
+      // Auto-select matched template
+      if (data.suggested_template) {
+        const matched = contractTemplates.find((c) => c.slug === data.suggested_template)
+        if (matched) {
+          setSelectedContract(matched)
+          setAgentConfidence(data.confidence)
+        }
+      }
+
+      // Pre-fill form fields from extracted terms
+      if (data.extracted_fields) {
+        const autoFilled: Record<string, string> = {}
+        if (data.extracted_fields.parties_detected?.length >= 1 && selectedContract) {
+          const partyFields = selectedContract.fields.filter(
+            (f: ContractField) =>
+              f.label.toLowerCase().includes("name") ||
+              f.label.toLowerCase().includes("artist") ||
+              f.label.toLowerCase().includes("sponsor") ||
+              f.label.toLowerCase().includes("brand") ||
+              f.label.toLowerCase().includes("influencer")
+          )
+          data.extracted_fields.parties_detected.forEach((party: string, idx: number) => {
+            if (partyFields[idx]) {
+              autoFilled[partyFields[idx].id] = party
+            }
+          })
+        }
+        if (data.extracted_fields.amounts_found?.length && selectedContract) {
+          const moneyField = selectedContract.fields.find((f: ContractField) => f.type === "currency")
+          if (moneyField) {
+            autoFilled[moneyField.id] = data.extracted_fields.amounts_found[0]
+          }
+        }
+        setFormData((prev) => ({ ...autoFilled, ...prev }))
+      }
+
+      // Auto-switch to form if contract is ready
+      if (data.contract_ready && data.suggested_template) {
+        setTimeout(() => setActiveTab("form"), 2000)
+      }
+    } catch (err) {
+      console.error("[builder] Agent chat error:", err)
+      setAgentError("Agent backend unavailable. Use the form or select a template manually.")
+    } finally {
+      setIsThinking(false)
+    }
   }
 
   const handleFieldChange = (fieldId: string, value: string) => {
