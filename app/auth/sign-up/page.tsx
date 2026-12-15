@@ -1,425 +1,523 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  DollarSign,
+  Loader2,
+  MapPin,
+  Scale,
+  SkipForward,
+} from "lucide-react"
 import { Header } from "@/components/header"
-import { Sparkles, ArrowRight, Check, ChevronLeft, ChevronRight, User, Music, Target } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { useFirebase, type ContractArsenalDefaults } from "@/lib/firebase/provider"
 
-const ARTIST_TYPES = ["Solo Artist", "Producer", "Band", "Songwriter", "DJ", "Beatmaker", "Composer", "Manager", "Other"]
-const GENRES = ["Hip-Hop/Rap", "R&B/Soul", "Pop", "Electronic", "Rock", "Alternative", "Jazz", "Gospel", "Latin", "Afrobeats", "Country", "Other"]
-const STAGES = ["Just starting out", "Building momentum", "Established & growing", "Full-time professional"]
-const GOALS = [
-  "Register with a PRO (BMI/ASCAP)",
-  "Get my music on playlists",
-  "License my music for sync/TV/film",
-  "Set up an LLC or business entity",
-  "Copyright my music",
-  "Handle music business taxes",
-  "Build my brand & social presence",
-  "Find industry contacts & venues",
-  "Learn the business side of music",
-  "All of the above — I need everything",
+const ARTIST_ROLES = [
+  "Independent Artist",
+  "Producer / Beatmaker",
+  "Songwriter",
+  "Artist Manager",
+  "Record Label / Executive",
+  "DJ / Live Performer",
 ]
 
-function StepIndicator({ current, total }: { current: number; total: number }) {
-  return (
-    <div className="flex items-center gap-2 mb-10">
-      {Array.from({ length: total }).map((_, i) => (
-        <div
-          key={i}
-          style={{
-            flex: 1, height: 3, borderRadius: 2,
-            background: i < current ? "#C9A227" : i === current ? "#CC0000" : "rgba(255,255,255,0.1)",
-            transition: "background 300ms",
-          }}
-        />
-      ))}
-    </div>
-  )
-}
+const PRO_OPTIONS = ["", "ASCAP", "BMI", "SESAC", "GMR", "SOCAN", "PRS", "None yet"]
 
-export default function SignUpPage() {
+const STEPS = [
+  {
+    id: 1,
+    title: "Legal & Brand Identity",
+    subtitle: "Used as your party name and header across all 30 contracts.",
+    icon: Building2,
+  },
+  {
+    id: 2,
+    title: "Address & Contact Info",
+    subtitle: "Auto-fills notice blocks, legal addresses, and contact lines.",
+    icon: MapPin,
+  },
+  {
+    id: 3,
+    title: "Default Pricing & Splits",
+    subtitle: "Pre-loads your standard booking fees, beat rates, and deposit terms.",
+    icon: DollarSign,
+  },
+  {
+    id: 4,
+    title: "Standard Terms & Branding",
+    subtitle: "Sets your governing state, cancellation rules, and agreement header.",
+    icon: Scale,
+  },
+] as const
+
+export default function SignUpArsenalOnboardingPage() {
   const router = useRouter()
-  const [step, setStep] = useState(0)
-  const [form, setForm] = useState({
-    firstName: "", lastName: "", email: "", password: "",
-    stageName: "", artistType: "", genre: "", stage: "",
-    goals: [] as string[], notes: "",
+  const { user, profile, signInWithGoogle, saveProfile } = useFirebase()
+
+  const [step, setStep] = useState(1)
+  const [stageName, setStageName] = useState("")
+  const [artistType, setArtistType] = useState("Independent Artist")
+  const [defaults, setDefaults] = useState<ContractArsenalDefaults>({
+    legalName: "",
+    businessName: "",
+    proAffiliation: "",
+    businessAddress: "",
+    cityStateZip: "",
+    phone: "",
+    contactEmail: "",
+    website: "",
+    defaultBookingFee: "",
+    defaultBeatLeaseFee: "",
+    defaultExclusiveFee: "",
+    defaultRoyaltySplit: "",
+    defaultDepositPercent: "50%",
+    defaultState: "",
+    defaultPaymentTerms: "50% non-refundable deposit upon signing; balance due prior to performance or final master delivery.",
+    defaultCancellationNotice: "14 days written notice required; deposits remain non-refundable.",
+    brandTagline: "",
   })
-  const [generatedBio, setGeneratedBio] = useState("")
-  const [submitted, setSubmitted] = useState(false)
 
-  const update = (field: string, value: any) => setForm((f) => ({ ...f, [field]: value }))
-  const toggleGoal = (goal: string) => {
-    setForm((f) => {
-      const goals = f.goals.includes(goal) ? f.goals.filter((g) => g !== goal) : [...f.goals, goal]
-      return { ...f, goals }
-    })
-  }
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const generateBio = () => {
-    const name = form.stageName || form.firstName || "Artist"
-    const genreMap: Record<string, string> = {
-      "Hip-Hop/Rap": `${name} doesn't just make music — ${name} builds worlds.`,
-      "R&B/Soul": `${name}'s voice doesn't ask for attention. It commands it.`,
-      "Electronic": `${name} creates soundscapes that pull you into another dimension.`,
-      "Pop": `${name} writes the kind of hooks that live in your head rent-free.`,
-      "Rock": `${name} plugs in and lets the amplifiers do the talking.`,
-      "Alternative": `${name} colors outside every line the industry draws.`,
-      "Jazz": `${name} speaks the language of improvisation fluently.`,
-      "Gospel": `${name}'s music comes from somewhere deeper than the studio.`,
-      "Latin": `${name} moves between rhythms like a native of every dance floor.`,
-      "Afrobeats": `${name} carries the pulse of the continent in every track.`,
-      "Country": `${name} tells stories that feel like they were written on your front porch.`,
+  useEffect(() => {
+    if (!profile && !user) return
+    setStageName((prev) => prev || profile?.stageName || profile?.displayName || user?.displayName || "")
+    if (profile?.artistType) setArtistType(profile.artistType)
+    if (profile?.contractDefaults) {
+      setDefaults((prev) => ({
+        ...prev,
+        ...profile.contractDefaults,
+        contactEmail: profile.contractDefaults?.contactEmail || user?.email || prev.contactEmail || "",
+      }))
+    } else if (user?.email) {
+      setDefaults((prev) => ({ ...prev, contactEmail: prev.contactEmail || user.email || "" }))
     }
-    const hook = genreMap[form.genre] || `${name} makes music that refuses to be ignored.`
-    const bio = `${hook}\n\n${name} is a ${form.genre || "multi-genre"} ${form.artistType?.toLowerCase() || "artist"}${form.stage ? `, ${form.stage.toLowerCase()}` : ""}. With a focus on creating authentic, impactful work, ${name} is building a music career on their own terms.\n\n${form.notes ? `"${form.notes}"` : ""}\n\n${form.goals.length > 0 ? `Currently focused on: ${form.goals.slice(0, 3).join(", ")}.` : "Ready to take the next step."}`
-    return bio
+  }, [profile, user])
+
+  const updateField = (key: keyof ContractArsenalDefaults, value: string) => {
+    setDefaults((prev) => ({ ...prev, [key]: value }))
   }
 
-  const handleSubmit = () => {
-    const profile = {
-      ...form,
-      bio: generateBio(),
-      created_at: new Date().toISOString(),
+  const handleGoogleConnect = async () => {
+    setError(null)
+    setLoading(true)
+    try {
+      await signInWithGoogle()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed.")
+    } finally {
+      setLoading(false)
     }
-    localStorage.setItem("artispreneur_profile", JSON.stringify(profile))
-    localStorage.setItem("artispreneur_logged_in", "true")
-    setGeneratedBio(profile.bio)
-    setSubmitted(true)
-    setTimeout(() => router.push("/"), 2500)
   }
 
-  const canNext = () => {
-    if (step === 0) return form.firstName && form.email && form.password.length >= 8
-    if (step === 1) return form.artistType && form.genre
-    return true
+  const persistAndFinish = async (markComplete: boolean) => {
+    setError(null)
+    setLoading(true)
+    try {
+      const resolvedName =
+        stageName.trim() || defaults.businessName?.trim() || defaults.legalName?.trim() || user?.displayName || "Artist"
+      await saveProfile({
+        displayName: resolvedName,
+        stageName: resolvedName,
+        artistType,
+        contractDefaults: {
+          ...defaults,
+          onboardingCompleted: markComplete,
+        },
+      })
+      router.push("/dashboard")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save your Contract Arsenal.")
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%", padding: "12px 14px",
-    background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
-    borderRadius: 8, color: "#FAFAFA", fontFamily: "inherit", fontSize: 14,
-    outline: "none", transition: "border-color 200ms",
+  const handleNextStep = () => {
+    if (step < STEPS.length) {
+      setStep((s) => s + 1)
+    } else {
+      persistAndFinish(true)
+    }
   }
-  const labelStyle: React.CSSProperties = {
-    display: "block", fontSize: 12, fontWeight: 600, color: "rgba(250,250,250,0.5)",
-    marginBottom: 6, letterSpacing: "0.02em",
-  }
+
+  const currentStep = STEPS[step - 1]
+  const StepIcon = currentStep.icon
 
   return (
-    <div style={{ backgroundColor: "#050505", minHeight: "100vh" }}>
+    <div className="min-h-screen bg-[#050505] text-[#FAFAFA] flex flex-col">
       <Header />
 
-      <section style={{
-        minHeight: "calc(100vh - 64px)", display: "flex", alignItems: "center",
-        justifyContent: "center", padding: "40px 20px",
-        background: "radial-gradient(ellipse 60% 50% at 50% 40%, rgba(201,162,39,0.04), transparent 60%), #050505",
-      }}>
-        {submitted ? (
-          /* Success state */
-          <div style={{ maxWidth: 480, width: "100%", textAlign: "center" }}>
-            <div style={{
-              width: 64, height: 64, borderRadius: "50%",
-              background: "rgba(201,162,39,0.15)", margin: "0 auto 24px",
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}>
-              <Check className="w-8 h-8" style={{ color: "#C9A227" }} />
-            </div>
-            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: 28, fontWeight: 700, color: "#FAFAFA", marginBottom: 12 }}>
-              Your workspace is ready!
-            </h2>
-            <p className="text-[14px] leading-relaxed mb-6" style={{ color: "rgba(250,250,250,0.45)" }}>
-              We've set up your contract agent workspace. Redirecting you to your dashboard...
-            </p>
-          </div>
-        ) : (
-          /* Form */
-          <div style={{
-            maxWidth: 520, width: "100%",
-            background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)",
-            borderRadius: 12, padding: "32px 36px",
-          }}>
-            <div className="text-center mb-8">
-              <div className="flex items-center justify-center gap-2 mb-3">
-                <span style={{ fontFamily: "var(--font-serif)", fontSize: 18, fontWeight: 700, color: "#FAFAFA" }}>
-                  Rostr<span style={{ color: "#C9A227" }}>Contracts</span>
-                </span>
-              </div>
-              <p className="text-[12px]" style={{ color: "rgba(250,250,250,0.35)" }}>
-                Create your free account in 3 steps
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-2xl rounded-lg border border-white/12 bg-[#0A0A0A] p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A227] font-semibold">
+                ArtispreneurContracts · Contract Arsenal Setup
+              </p>
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+                {user ? "Brand Your 30-Contract Arsenal" : "Create Your Contract Arsenal"}
+              </h1>
+              <p className="text-xs sm:text-sm text-white/55 mt-1">
+                {user
+                  ? "Every section is optional and skippable. Anything you fill in automatically populates your contract templates."
+                  : "Sign in with Google, then optionally add your legal info, rates, and terms so every contract auto-brands for you."}
               </p>
             </div>
-
-            <StepIndicator current={step} total={3} />
-
-            {/* Step 0: Account */}
-            {step === 0 && (
-              <div style={{ animation: "fade-in 0.3s ease both" }}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div style={{
-                    width: 32, height: 32, borderRadius: 8,
-                    background: "rgba(204,0,0,0.15)", display: "flex",
-                    alignItems: "center", justifyContent: "center",
-                  }}>
-                    <User className="w-4 h-4" style={{ color: "#CC0000" }} />
-                  </div>
-                  <div>
-                    <h3 className="text-[15px] font-bold text-white">Create Your Account</h3>
-                    <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.35)" }}>Basic info to get started</p>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                    <div>
-                      <label style={labelStyle}>First Name</label>
-                      <input style={inputStyle} placeholder="Your first name" value={form.firstName}
-                        onChange={(e) => update("firstName", e.target.value)}
-                        onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)" }}
-                        onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)" }}
-                      />
-                    </div>
-                    <div>
-                      <label style={labelStyle}>Last Name</label>
-                      <input style={inputStyle} placeholder="Your last name" value={form.lastName}
-                        onChange={(e) => update("lastName", e.target.value)}
-                        onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)" }}
-                        onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)" }}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Email</label>
-                    <input style={inputStyle} type="email" placeholder="you@example.com" value={form.email}
-                      onChange={(e) => update("email", e.target.value)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)" }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)" }}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Password (8+ characters)</label>
-                    <input style={inputStyle} type="password" placeholder="Min 8 characters" value={form.password}
-                      onChange={(e) => update("password", e.target.value)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)" }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)" }}
-                    />
-                  </div>
-                </div>
-              </div>
+            {user && (
+              <button
+                type="button"
+                onClick={() => persistAndFinish(true)}
+                className="text-xs text-white/50 hover:text-white whitespace-nowrap shrink-0 underline underline-offset-4"
+              >
+                Skip all & open vault
+              </button>
             )}
+          </div>
 
-            {/* Step 1: Artist Profile */}
-            {step === 1 && (
-              <div style={{ animation: "fade-in 0.3s ease both" }}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div style={{
-                    width: 32, height: 32, borderRadius: 8,
-                    background: "rgba(201,162,39,0.15)", display: "flex",
-                    alignItems: "center", justifyContent: "center",
-                  }}>
-                    <Music className="w-4 h-4" style={{ color: "#C9A227" }} />
-                  </div>
-                  <div>
-                    <h3 className="text-[15px] font-bold text-white">Your Artist Profile</h3>
-                    <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.35)" }}>Tell us about your music</p>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  <div>
-                    <label style={labelStyle}>Artist / Stage Name</label>
-                    <input style={inputStyle} placeholder="What the world calls you" value={form.stageName}
-                      onChange={(e) => update("stageName", e.target.value)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)" }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)" }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={labelStyle}>I am a...</label>
-                    <div className="flex flex-wrap gap-2">
-                      {ARTIST_TYPES.map((t) => (
-                        <button
-                          key={t}
-                          onClick={() => update("artistType", t)}
-                          style={{
-                            padding: "7px 14px", borderRadius: 999, border: "1px solid",
-                            borderColor: form.artistType === t ? "#C9A227" : "rgba(255,255,255,0.1)",
-                            background: form.artistType === t ? "rgba(201,162,39,0.1)" : "transparent",
-                            color: form.artistType === t ? "#C9A227" : "rgba(250,250,250,0.5)",
-                            fontFamily: "inherit", fontSize: 12, fontWeight: 500,
-                            cursor: "pointer", transition: "all 200ms",
-                          }}>
-                          {t}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label style={labelStyle}>Primary Genre</label>
-                    <div className="flex flex-wrap gap-2">
-                      {GENRES.map((g) => (
-                        <button
-                          key={g}
-                          onClick={() => update("genre", g)}
-                          style={{
-                            padding: "7px 14px", borderRadius: 999, border: "1px solid",
-                            borderColor: form.genre === g ? "#C9A227" : "rgba(255,255,255,0.1)",
-                            background: form.genre === g ? "rgba(201,162,39,0.1)" : "transparent",
-                            color: form.genre === g ? "#C9A227" : "rgba(250,250,250,0.5)",
-                            fontFamily: "inherit", fontSize: 12, fontWeight: 500,
-                            cursor: "pointer", transition: "all 200ms",
-                          }}>
-                          {g}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label style={labelStyle}>Career Stage</label>
-                    <div className="flex flex-col gap-2">
-                      {STAGES.map((s) => (
-                        <button
-                          key={s}
-                          onClick={() => update("stage", s)}
-                          style={{
-                            padding: "10px 14px", borderRadius: 8, border: "1px solid",
-                            borderColor: form.stage === s ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.08)",
-                            background: form.stage === s ? "rgba(201,162,39,0.06)" : "rgba(255,255,255,0.02)",
-                            color: form.stage === s ? "#C9A227" : "rgba(250,250,250,0.5)",
-                            fontFamily: "inherit", fontSize: 13, fontWeight: 500,
-                            cursor: "pointer", textAlign: "left", transition: "all 200ms",
-                          }}>
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Step 2: Goals */}
-            {step === 2 && (
-              <div style={{ animation: "fade-in 0.3s ease both" }}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div style={{
-                    width: 32, height: 32, borderRadius: 8,
-                    background: "rgba(204,0,0,0.15)", display: "flex",
-                    alignItems: "center", justifyContent: "center",
-                  }}>
-                    <Target className="w-4 h-4" style={{ color: "#CC0000" }} />
-                  </div>
-                  <div>
-                    <h3 className="text-[15px] font-bold text-white">Your Goals</h3>
-                    <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.35)" }}>What do you need contracts for?</p>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  <label style={labelStyle}>Select all that apply</label>
-                  <div className="flex flex-col gap-2 mb-4">
-                    {GOALS.map((goal) => (
-                      <button
-                        key={goal}
-                        onClick={() => toggleGoal(goal)}
-                        style={{
-                          width: "100%", padding: "10px 14px", borderRadius: 8, border: "1px solid",
-                          borderColor: form.goals.includes(goal) ? "rgba(201,162,39,0.3)" : "rgba(255,255,255,0.08)",
-                          background: form.goals.includes(goal) ? "rgba(201,162,39,0.06)" : "rgba(255,255,255,0.02)",
-                          color: form.goals.includes(goal) ? "#C9A227" : "rgba(250,250,250,0.5)",
-                          fontFamily: "inherit", fontSize: 13, fontWeight: 500,
-                          cursor: "pointer", textAlign: "left", transition: "all 200ms",
-                          display: "flex", alignItems: "center", gap: 10,
-                        }}>
-                        <div style={{
-                          width: 18, height: 18, borderRadius: 4, border: "1.5px solid",
-                          borderColor: form.goals.includes(goal) ? "#C9A227" : "rgba(255,255,255,0.2)",
-                          background: form.goals.includes(goal) ? "#C9A227" : "transparent",
-                          display: "flex", alignItems: "center", justifyContent: "center",
-                          flexShrink: 0, transition: "all 200ms",
-                        }}>
-                          {form.goals.includes(goal) && <Check className="w-3 h-3" style={{ color: "#050505" }} />}
-                        </div>
-                        {goal}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div>
-                    <label style={labelStyle}>Anything else we should know?</label>
-                    <textarea
-                      rows={3}
-                      style={{ ...inputStyle, resize: "none" }}
-                      placeholder="Tell us about your specific contract needs, your project, your team..."
-                      value={form.notes}
-                      onChange={(e) => update("notes", e.target.value)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = "rgba(201,162,39,0.4)" }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)" }}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Navigation buttons */}
-            <div className="flex items-center justify-between mt-8">
-              {step > 0 ? (
-                <button
-                  onClick={() => setStep(step - 1)}
-                  style={{
-                    background: "transparent", color: "rgba(250,250,250,0.5)", border: "none",
-                    padding: "10px 16px", borderRadius: 8, fontSize: 13, fontWeight: 600,
-                    cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6,
-                  }}>
-                  <ChevronLeft className="w-4 h-4" /> Back
-                </button>
-              ) : <div />}
-
-              {step < 2 ? (
-                <button
-                  onClick={() => setStep(step + 1)}
-                  disabled={!canNext()}
-                  style={{
-                    background: canNext() ? "#CC0000" : "rgba(255,255,255,0.05)",
-                    color: canNext() ? "#fff" : "rgba(250,250,250,0.2)",
-                    border: "none", borderRadius: 8, padding: "10px 20px", fontSize: 13, fontWeight: 700,
-                    cursor: canNext() ? "pointer" : "not-allowed",
-                    fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6,
-                    transition: "all 200ms",
-                  }}>
-                  Next <ChevronRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  onClick={handleSubmit}
-                  style={{
-                    background: "linear-gradient(135deg, #CC0000, #C9A227)", color: "#fff",
-                    border: "none", borderRadius: 8, padding: "10px 24px", fontSize: 13, fontWeight: 700,
-                    cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8,
-                    transition: "all 200ms", boxShadow: "0 4px 20px rgba(201,162,39,0.2)",
-                  }}>
-                  Create My Workspace <Sparkles className="w-4 h-4" />
-                </button>
-              )}
+          {error && (
+            <div className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+              {error}
             </div>
+          )}
 
-            {/* Sign in link */}
-            <div className="text-center mt-6">
-              <p className="text-[12px]" style={{ color: "rgba(250,250,250,0.3)" }}>
-                Already have an account?{" "}
-                <Link href="/auth/sign-in" style={{ color: "#C9A227", fontWeight: 600 }}>
-                  Sign in
+          {!user ? (
+            <div className="space-y-4 pt-2">
+              <Button
+                type="button"
+                disabled={loading}
+                onClick={handleGoogleConnect}
+                className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold text-sm flex items-center justify-center gap-3"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                Continue with Google
+              </Button>
+              <p className="text-center text-xs text-white/50">
+                Already set up?{" "}
+                <Link href="/auth/sign-in" className="text-[#C9A227] hover:underline font-medium">
+                  Sign in directly
                 </Link>
               </p>
             </div>
-          </div>
-        )}
-      </section>
+          ) : (
+            <div className="space-y-6">
+              {/* Tiered Step Indicator */}
+              <div className="grid grid-cols-4 gap-2">
+                {STEPS.map((s) => {
+                  const active = s.id === step
+                  const done = s.id < step
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setStep(s.id)}
+                      className={`text-left rounded-md border px-3 py-2 transition-colors ${
+                        active
+                          ? "border-[#C9A227] bg-[#C9A227]/10"
+                          : done
+                            ? "border-emerald-500/30 bg-emerald-500/5"
+                            : "border-white/10 bg-[#050505] hover:border-white/20"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono uppercase text-white/50">
+                          Tier {s.id}
+                        </span>
+                        {done && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
+                      </div>
+                      <p className="text-[11px] font-medium text-white truncate mt-0.5">
+                        {s.title}
+                      </p>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Active Tier Form */}
+              <div className="rounded-lg border border-white/10 bg-[#050505] p-5 space-y-5">
+                <div className="flex items-start gap-3 pb-3 border-b border-white/[0.08]">
+                  <div className="h-9 w-9 rounded-md border border-[#C9A227]/30 bg-[#C9A227]/10 flex items-center justify-center shrink-0">
+                    <StepIcon className="h-4 w-4 text-[#C9A227]" />
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-lg font-bold text-white">
+                      {currentStep.title}
+                    </h2>
+                    <p className="text-xs text-white/50 mt-0.5">{currentStep.subtitle}</p>
+                  </div>
+                </div>
+
+                {step === 1 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Artist / Stage Name</label>
+                      <Input
+                        value={stageName}
+                        onChange={(e) => setStageName(e.target.value)}
+                        placeholder="e.g. Nova Reign"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Full Legal Name</label>
+                      <Input
+                        value={defaults.legalName || ""}
+                        onChange={(e) => updateField("legalName", e.target.value)}
+                        placeholder="e.g. Jordan Marcus Taylor"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label className="text-xs text-white/65">Business / LLC / Label Name</label>
+                      <Input
+                        value={defaults.businessName || ""}
+                        onChange={(e) => updateField("businessName", e.target.value)}
+                        placeholder="e.g. Midnight Sound Entertainment LLC"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Primary Contract Role</label>
+                      <select
+                        value={artistType}
+                        onChange={(e) => setArtistType(e.target.value)}
+                        className="w-full h-10 rounded-md border border-white/15 bg-[#0A0A0A] px-3 text-sm text-white"
+                      >
+                        {ARTIST_ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">PRO Affiliation (for Split Sheets)</label>
+                      <select
+                        value={defaults.proAffiliation || ""}
+                        onChange={(e) => updateField("proAffiliation", e.target.value)}
+                        className="w-full h-10 rounded-md border border-white/15 bg-[#0A0A0A] px-3 text-sm text-white"
+                      >
+                        {PRO_OPTIONS.map((p) => (
+                          <option key={p || "none"} value={p}>
+                            {p || "Select PRO (optional)"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label className="text-xs text-white/65">Mailing / Legal Notice Address</label>
+                      <Input
+                        value={defaults.businessAddress || ""}
+                        onChange={(e) => updateField("businessAddress", e.target.value)}
+                        placeholder="e.g. 1240 Sunset Blvd, Suite 400"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">City, State & ZIP</label>
+                      <Input
+                        value={defaults.cityStateZip || ""}
+                        onChange={(e) => updateField("cityStateZip", e.target.value)}
+                        placeholder="e.g. Los Angeles, CA 90028"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Business Phone</label>
+                      <Input
+                        value={defaults.phone || ""}
+                        onChange={(e) => updateField("phone", e.target.value)}
+                        placeholder="e.g. (323) 555-0194"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Contract Contact Email</label>
+                      <Input
+                        type="email"
+                        value={defaults.contactEmail || ""}
+                        onChange={(e) => updateField("contactEmail", e.target.value)}
+                        placeholder="bookings@yourdomain.com"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Website or Handle</label>
+                      <Input
+                        value={defaults.website || ""}
+                        onChange={(e) => updateField("website", e.target.value)}
+                        placeholder="e.g. https://novareign.com"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Default Show / Booking Fee</label>
+                      <Input
+                        value={defaults.defaultBookingFee || ""}
+                        onChange={(e) => updateField("defaultBookingFee", e.target.value)}
+                        placeholder="e.g. $2,500"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Required Upfront Deposit</label>
+                      <Input
+                        value={defaults.defaultDepositPercent || ""}
+                        onChange={(e) => updateField("defaultDepositPercent", e.target.value)}
+                        placeholder="e.g. 50%"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Non-Exclusive Beat Lease Rate</label>
+                      <Input
+                        value={defaults.defaultBeatLeaseFee || ""}
+                        onChange={(e) => updateField("defaultBeatLeaseFee", e.target.value)}
+                        placeholder="e.g. $49"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Exclusive Buyout / Production Fee</label>
+                      <Input
+                        value={defaults.defaultExclusiveFee || ""}
+                        onChange={(e) => updateField("defaultExclusiveFee", e.target.value)}
+                        placeholder="e.g. $1,500"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label className="text-xs text-white/65">Standard Royalty / Split Terms</label>
+                      <Input
+                        value={defaults.defaultRoyaltySplit || ""}
+                        onChange={(e) => updateField("defaultRoyaltySplit", e.target.value)}
+                        placeholder="e.g. 50% Publishing / 3% Master Points"
+                        className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-white/65">Governing Law State</label>
+                        <Input
+                          value={defaults.defaultState || ""}
+                          onChange={(e) => updateField("defaultState", e.target.value)}
+                          placeholder="e.g. California, Georgia, New York"
+                          className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs text-white/65">Contract Header Brand Tagline</label>
+                        <Input
+                          value={defaults.brandTagline || ""}
+                          onChange={(e) => updateField("brandTagline", e.target.value)}
+                          placeholder="e.g. Official Recording & Booking Agreement"
+                          className="bg-[#0A0A0A] border-white/15 text-white h-10"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Standard Payment Schedule</label>
+                      <Textarea
+                        rows={2}
+                        value={defaults.defaultPaymentTerms || ""}
+                        onChange={(e) => updateField("defaultPaymentTerms", e.target.value)}
+                        className="bg-[#0A0A0A] border-white/15 text-white text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs text-white/65">Default Cancellation / Reschedule Terms</label>
+                      <Textarea
+                        rows={2}
+                        value={defaults.defaultCancellationNotice || ""}
+                        onChange={(e) => updateField("defaultCancellationNotice", e.target.value)}
+                        className="bg-[#0A0A0A] border-white/15 text-white text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Navigation & Skip Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  {step > 1 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setStep((s) => s - 1)}
+                      className="text-white/65 hover:text-white"
+                    >
+                      <ArrowLeft className="h-4 w-4 mr-1.5" />
+                      Back
+                    </Button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={loading}
+                    onClick={handleNextStep}
+                    className="border-white/15 bg-transparent text-white/75 hover:text-white hover:bg-white/5 text-xs h-10"
+                  >
+                    <SkipForward className="h-3.5 w-3.5 mr-1.5" />
+                    {step < STEPS.length ? "Skip Section" : "Skip & Finish"}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleNextStep}
+                    className="bg-[#CC0000] hover:bg-[#b30000] text-white font-semibold text-xs h-10 px-5"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                        Saving Arsenal...
+                      </>
+                    ) : step < STEPS.length ? (
+                      <>
+                        Next Tier
+                        <ArrowRight className="h-4 w-4 ml-1.5" />
+                      </>
+                    ) : (
+                      <>
+                        Save Arsenal & Open Vault
+                        <ArrowRight className="h-4 w-4 ml-1.5" />
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   )
 }

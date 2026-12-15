@@ -7,7 +7,7 @@ from .routes import auth, contracts, health, agent
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="Rostr Contracts API — Powered by Artispreneur Music Contract Agent",
+        title="ArtispreneurContracts API — Powered by Artispreneur Music Contract Agent",
         version="2.0.0",
         description="AI-powered contract agent backend for the music industry — 30-template library with deterministic routing + latent AI fusion",
     )

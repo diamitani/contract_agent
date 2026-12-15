@@ -1,37 +1,20 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-
-interface AuthUser {
-  id: string
-  email?: string | null
-  name?: string | null
-}
+import { useFirebase } from "@/lib/firebase/provider"
 
 export function useAuthUser() {
-  const [user, setUser] = useState<AuthUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { user, profile, authReady, logOut } = useFirebase()
 
-  useEffect(() => {
-    try {
-      const loggedIn = localStorage.getItem("artispreneur_logged_in") === "true"
-      const profileStr = localStorage.getItem("artispreneur_profile")
-      if (loggedIn && profileStr) {
-        const profile = JSON.parse(profileStr)
-        setUser({
-          id: profile.email || "local-user",
-          email: profile.email || "",
-          name: profile.stageName || profile.firstName || "",
-        })
-      }
-    } catch {}
-    setLoading(false)
-  }, [])
-
-  const signOut = useCallback(async () => {
-    localStorage.removeItem("artispreneur_logged_in")
-    setUser(null)
-  }, [])
-
-  return { user, loading, signOut }
+  return {
+    user: user
+      ? {
+          id: user.uid,
+          email: user.email || "",
+          name: profile?.stageName || profile?.displayName || user.displayName || "Artist",
+        }
+      : null,
+    loading: !authReady,
+    logout: logOut,
+    signOut: logOut,
+  }
 }

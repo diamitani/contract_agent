@@ -25,14 +25,14 @@ export const PRODUCTS = {
   per_contract: {
     id: "prod_UYXX4VNvQC0wD7",
     name: "Single Contract",
-    price: 1999, // $19.99 in cents
-    description: "Generate one AI-powered contract",
+    price: 999, // $9.99 in cents
+    description: "One customized music contract + PDF/DOCX & e-signing",
   },
   unlimited: {
     id: "prod_UYXXImpcbyRUsN",
-    name: "Unlimited Pro",
-    price: 999, // $9.99/month in cents
-    description: "Unlimited contract generation + analysis",
+    name: "Monthly Membership",
+    price: 499, // $4.99/month in cents
+    description: "Unlimited contracts, AI agent, risk review & e-signing",
   },
 } as const
 

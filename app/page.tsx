@@ -1,1031 +1,352 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import React, { useMemo, useState } from "react"
 import Link from "next/link"
-import { Header } from "@/components/header"
-import { contractTemplates, type ContractTemplate } from "@/lib/contracts"
 import {
-  Sparkles, FileText, Shield, Zap, Search, ArrowRight,
-  ChevronRight, CheckCircle2, Star, Clock, Brain, Download,
-  MessageSquare, LayoutDashboard, Crown, PenTool,
+  ArrowRight,
+  Eye,
+  PenTool,
+  Scale,
+  Search,
+  Sparkles,
 } from "lucide-react"
+import { Header } from "@/components/header"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { ContractBrandCover } from "@/components/contract-brand-cover"
+import { ContractPreviewSection } from "@/components/contract-preview-section"
+import { contractTemplates } from "@/lib/contracts"
+import { useFirebase } from "@/lib/firebase/provider"
 
-/* ════════════════════════════════════════════════════
-   LANDING PAGE — Unauthenticated visitors
-   ════════════════════════════════════════════════════ */
-function LandingPage() {
+const CATEGORIES = [
+  "All",
+  "Recording & Production",
+  "Live Performance & Venue",
+  "Management & Booking",
+  "Songwriting & Publishing",
+  "Licensing",
+  "Brand & Content",
+  "Release Forms",
+  "Business Formation",
+  "Protective & General",
+]
+
+export default function HomePage() {
+  const { user, profile } = useFirebase()
+  const [selectedCategory, setSelectedCategory] = useState("All")
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
 
-  const categories = Array.from(new Set(contractTemplates.map((c) => c.category)))
-  const filteredContracts = contractTemplates.filter((c) => {
-    const matchesSearch =
-      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.description.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory = !selectedCategory || c.category === selectedCategory
-    return matchesSearch && matchesCategory
-  })
-
-  const fadeIn = { animation: "fade-up 0.6s ease both" }
-  const fadeIn2 = { animation: "fade-up 0.6s 0.15s ease both" }
-  const fadeIn3 = { animation: "fade-up 0.6s 0.3s ease both" }
-  const fadeIn4 = { animation: "fade-up 0.6s 0.45s ease both" }
+  const filteredContracts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return contractTemplates.filter((c) => {
+      const matchesCategory = selectedCategory === "All" || c.category === selectedCategory
+      const matchesSearch =
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+      return matchesCategory && matchesSearch
+    })
+  }, [selectedCategory, searchQuery])
 
   return (
-    <div style={{ backgroundColor: "#050505", minHeight: "100vh" }}>
+    <div className="min-h-screen bg-[#050505] text-[#FAFAFA] flex flex-col">
       <Header />
 
-      {/* ═══ HERO ═══ */}
-      <section style={{
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        background: "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(204,0,0,0.12) 0%, transparent 60%), #050505",
-        position: "relative",
-        overflow: "hidden",
-      }}>
-        {/* Grid lines */}
-        <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: "linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px)",
-          backgroundSize: "80px 80px", pointerEvents: "none",
-        }} />
+      <main className="flex-1">
+        {/* Branded Architectural Hero (Photo-Free) */}
+        <section className="relative border-b border-white/[0.08] overflow-hidden bg-gradient-to-b from-[#0D0A06] via-[#070606] to-[#050505]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #C9A227 1px, transparent 1px), linear-gradient(to bottom, #C9A227 1px, transparent 1px)",
+              backgroundSize: "56px 56px",
+            }}
+          />
 
-        <div className="container mx-auto px-4 py-16 md:py-28 text-center relative z-10">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8"
-            style={{ border: "1px solid rgba(201,162,39,0.2)", background: "rgba(201,162,39,0.06)", animation: "fade-up 0.6s ease both" }}>
-            <Sparkles className="w-3.5 h-3.5" style={{ color: "#C9A227" }} />
-            <span className="text-[12px] font-semibold tracking-[0.08em] uppercase" style={{ color: "#C9A227" }}>
-              AI Contract Agent
-            </span>
-          </div>
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-20 md:pt-24 md:pb-28">
+            <div className="max-w-3xl space-y-6">
+              <p className="text-xs uppercase tracking-[0.24em] text-[#C9A227] font-semibold">
+                ArtispreneurContracts · Powered by Artispreneur
+              </p>
 
-          {/* Headline */}
-          <h1 style={{
-            ...fadeIn2,
-            fontFamily: "var(--font-serif)",
-            fontSize: "clamp(40px, 7vw, 80px)",
-            fontWeight: 800,
-            lineHeight: 1.05,
-            letterSpacing: "-0.03em",
-            color: "#FAFAFA",
-            marginBottom: 24,
-            maxWidth: 800,
-            margin: "0 auto 24px",
-          }}>
-            Get it in{" "}
-            <span className="shimmer" style={{
-              display: "block",
-              fontSize: "clamp(48px, 8vw, 96px)",
-              fontStyle: "italic",
-              fontWeight: 500,
-            }}>
-              writing.
-            </span>
-          </h1>
+              <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-bold tracking-tight text-white leading-[1.06]">
+                Music Contracts Drafted, Reviewed, and Signed in Minutes.
+              </h1>
 
-          {/* Subhead */}
-          <p style={{
-            ...fadeIn3,
-            fontSize: "clamp(15px, 1.6vw, 18px)",
-            color: "rgba(250,250,250,0.5)",
-            lineHeight: 1.7,
-            maxWidth: 560,
-            margin: "0 auto 40px",
-          }}>
-            Twenty-one industry-grade music contracts generated by AI in minutes.
-            No lawyer needed. Free to start, yours to keep.
-          </p>
+              <p className="text-base sm:text-lg text-white/65 max-w-2xl leading-relaxed">
+                Protect your masters, splits, bookings, and brand deals with 30 artist-protective music industry agreements, a guided contract wizard, and built-in free electronic signing.
+              </p>
 
-          {/* CTAs */}
-          <div style={{ ...fadeIn4, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 48 }}>
-            <Link href="/auth/sign-up">
-              <button style={{
-                background: "#CC0000", color: "#fff", border: "none",
-                borderRadius: 8, padding: "15px 36px", fontSize: 15, fontWeight: 700,
-                cursor: "pointer", fontFamily: "inherit",
-                display: "flex", alignItems: "center", gap: 8,
-                transition: "all 200ms ease", boxShadow: "0 4px 24px rgba(204,0,0,0.25)",
-              }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-2px)"
-                  e.currentTarget.style.boxShadow = "0 8px 32px rgba(204,0,0,0.35)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "translateY(0)"
-                  e.currentTarget.style.boxShadow = "0 4px 24px rgba(204,0,0,0.25)"
-                }}
-              >
-                Generate Your First Contract <ArrowRight className="w-4 h-4" />
-              </button>
-            </Link>
-            <a href="#templates">
-              <button style={{
-                background: "transparent", color: "rgba(250,250,250,0.7)",
-                border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8,
-                padding: "15px 28px", fontSize: 15, fontWeight: 500,
-                cursor: "pointer", fontFamily: "inherit", transition: "all 200ms ease",
-              }}>
-                Browse Templates
-              </button>
-            </a>
-          </div>
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Button
+                  asChild
+                  className="h-12 px-6 bg-[#CC0000] hover:bg-[#b30000] text-white font-semibold text-sm sm:text-base"
+                >
+                  <Link href="/generate">
+                    Launch Contract Wizard
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-12 px-6 border-white/20 bg-white/[0.03] hover:bg-white/[0.08] text-white text-sm sm:text-base"
+                >
+                  <a href="#preview">Preview Agreements</a>
+                </Button>
+                {user && (
+                  <Link
+                    href="/dashboard"
+                    className="text-sm font-medium text-[#C9A227] hover:underline ml-1"
+                  >
+                    Open {profile?.stageName || profile?.displayName || "Your"} Vault →
+                  </Link>
+                )}
+              </div>
 
-          {/* Trust badges */}
-          <div style={{ animation: "fade-in 0.8s 0.6s ease both", display: "flex", alignItems: "center", justifyContent: "center", gap: 32 }}>
-            {[
-              { icon: FileText, label: "21+ Templates" },
-              { icon: Zap, label: "2 Min Generation" },
-              { icon: Shield, label: "Industry Standard" },
-              { icon: Crown, label: "Free Forever" },
-            ].map((item, i) => {
-              const Icon = item.icon
-              return (
-                <div key={i} className="flex items-center gap-2">
-                  <Icon className="w-4 h-4" style={{ color: "#C9A227", opacity: 0.6 }} />
-                  <span className="text-[11px] font-medium tracking-[0.04em] uppercase" style={{ color: "rgba(250,250,250,0.35)" }}>
-                    {item.label}
-                  </span>
+              {/* Clean Typographic Metric Strip */}
+              <div className="pt-8 mt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-6">
+                <div>
+                  <p className="font-serif text-2xl sm:text-3xl font-bold text-white tabular-nums">30</p>
+                  <p className="text-xs text-white/50 mt-0.5">Music Contracts</p>
                 </div>
+                <div>
+                  <p className="font-serif text-2xl sm:text-3xl font-bold text-[#C9A227] tabular-nums">$4.99</p>
+                  <p className="text-xs text-white/50 mt-0.5">Monthly Unlimited</p>
+                </div>
+                <div>
+                  <p className="font-serif text-2xl sm:text-3xl font-bold text-white tabular-nums">$9.99</p>
+                  <p className="text-xs text-white/50 mt-0.5">Single Contract</p>
+                </div>
+                <div>
+                  <p className="font-serif text-2xl sm:text-3xl font-bold text-white">Built-In</p>
+                  <p className="text-xs text-white/50 mt-0.5">Free Internal E-Sign</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Live Contract Preview Section */}
+        <ContractPreviewSection />
+
+        {/* 30-Contract Branded Dossier Catalog */}
+        <section id="library" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] font-semibold">
+                Complete Music Business Library
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white mt-1.5">
+                All 30 Branded Agreements
+              </h2>
+            </div>
+
+            <div className="relative w-full md:w-80">
+              <Search className="h-4 w-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search split sheet, beat lease, booking..."
+                className="pl-10 h-10 bg-[#0A0A0A] border-white/12 text-white placeholder:text-white/35"
+              />
+            </div>
+          </div>
+
+          {/* Category Filter Strip */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+            {CATEGORIES.map((cat) => {
+              const active = selectedCategory === cat
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-2 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
+                    active
+                      ? "bg-[#C9A227] text-black border-[#C9A227] font-semibold"
+                      : "bg-[#0A0A0A] text-white/65 border-white/10 hover:text-white hover:border-white/25"
+                  }`}
+                >
+                  {cat}
+                </button>
               )
             })}
           </div>
-        </div>
-      </section>
 
-      {/* ═══ STAT STRIP ═══ */}
-      <section style={{
-        background: "#0A0A0A", borderBottom: "1px solid rgba(255,255,255,0.06)",
-        display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0,
-      }}>
-        {[
-          { num: "21", label: "Industry Templates", em: "+" },
-          { num: "2", label: "Avg Draft Time", em: "min" },
-          { num: "5,000", label: "Music Professionals", em: "+" },
-          { num: "$0", label: "To Start, Forever", em: "" },
-        ].map((stat, i) => (
-          <div key={i} style={{
-            padding: "28px 24px",
-            borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none",
-            display: "flex", flexDirection: "column", gap: 4,
-          }}>
-            <span style={{
-              fontFamily: "var(--font-sans)", fontSize: "clamp(24px, 3vw, 40px)",
-              fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, color: "#FAFAFA",
-            }}>
-              {stat.num}<em style={{
-                fontFamily: "var(--font-serif)", fontStyle: "italic",
-                fontWeight: 500, color: "#C9A227", marginLeft: 2,
-              }}>{stat.em}</em>
-            </span>
-            <span className="text-[10px] tracking-[0.12em] uppercase" style={{ color: "rgba(250,250,250,0.3)", fontFamily: "var(--font-mono)" }}>
-              {stat.label}
-            </span>
-          </div>
-        ))}
-      </section>
-
-      {/* ═══ HOW IT WORKS ═══ */}
-      <section style={{ padding: "100px 32px", position: "relative" }}>
-        <div className="container mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: "#C9A227", fontFamily: "var(--font-mono)" }}>
-              // Workflow
-            </p>
-            <h2 style={{
-              fontFamily: "var(--font-serif)", fontSize: "clamp(28px, 4vw, 44px)",
-              fontWeight: 700, letterSpacing: "-0.02em", color: "#FAFAFA",
-            }}>
-              From blank page to <em style={{ fontStyle: "italic", color: "#C9A227" }}>signature-ready</em><br />in four steps.
-            </h2>
-          </div>
-
-          <div style={{
-            display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
-            borderTop: "1px solid rgba(255,255,255,0.06)",
-            borderBottom: "1px solid rgba(255,255,255,0.06)",
-          }}>
-            {[
-              { num: "01", title: "Choose Template", desc: "Pick from 21 industry-standard agreements — recording, management, publishing, and more." },
-              { num: "02", title: "Fill the Details", desc: "Enter parties, terms, splits, and dates through a guided form built for music." },
-              { num: "03", title: "AI Generation", desc: "Our AI assembles a complete, professionally worded contract in under two minutes." },
-              { num: "04", title: "Download & Sign", desc: "Export to PDF, send for e-signature, and store in your Artispreneur vault." },
-            ].map((step, i) => (
-              <div key={i} style={{
-                padding: "38px 28px",
-                borderRight: i < 3 ? "1px solid rgba(255,255,255,0.06)" : "none",
-                transition: "background 350ms",
-              }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.02)" }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent" }}
+          {/* Branded Dossier Card Grid (Zero Photos) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredContracts.map((contract, idx) => (
+              <div
+                key={contract.slug}
+                className="group rounded-lg border border-white/[0.08] bg-[#0A0A0A] overflow-hidden flex flex-col hover:border-[#C9A227]/50 transition-colors"
               >
-                <div style={{
-                  fontFamily: "var(--font-serif)", fontStyle: "italic", fontWeight: 500,
-                  fontSize: 56, lineHeight: 0.9, color: "#C9A227", marginBottom: 16,
-                  letterSpacing: "-0.04em",
-                }}>{step.num}</div>
-                <h3 className="text-[17px] font-bold text-white mb-2">{step.title}</h3>
-                <p className="text-[13px] leading-relaxed" style={{ color: "rgba(250,250,250,0.45)" }}>{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+                <ContractBrandCover contract={contract} index={idx} />
 
-      {/* ═══ AI AGENT CHAT PREVIEW ═══ */}
-      <section style={{
-        padding: "100px 32px",
-        background: "#0A0A0A",
-        borderTop: "1px solid rgba(255,255,255,0.06)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-      }}>
-        <div className="container mx-auto" style={{ maxWidth: 900 }}>
-          <div className="text-center mb-12">
-            <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: "#C9A227", fontFamily: "var(--font-mono)" }}>
-              // AI Contract Agent
-            </p>
-            <h2 style={{
-              fontFamily: "var(--font-serif)", fontSize: "clamp(28px, 4vw, 44px)",
-              fontWeight: 700, letterSpacing: "-0.02em", color: "#FAFAFA",
-            }}>
-              Your personal{" "}
-              <em style={{ fontStyle: "italic", color: "#C9A227" }}>contract agent</em>
-            </h2>
-            <p className="text-[15px] mt-4" style={{ color: "rgba(250,250,250,0.45)", maxWidth: 480, margin: "12px auto 0" }}>
-              Chat with an AI that knows music contracts. Describe what you need and get a complete, ready-to-sign agreement.
-            </p>
-          </div>
-
-          {/* Chat preview */}
-          <div style={{
-            background: "rgba(255,255,255,0.02)",
-            border: "1px solid rgba(255,255,255,0.06)",
-            borderRadius: 12,
-            padding: 28,
-            maxWidth: 640,
-            margin: "0 auto",
-          }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {/* User message */}
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <div style={{
-                  maxWidth: "75%",
-                  padding: "10px 14px",
-                  borderRadius: "10px 10px 2px 10px",
-                  backgroundColor: "#CC0000",
-                  color: "#fff",
-                  fontSize: 13,
-                  lineHeight: 1.6,
-                }}>
-                  I need a production agreement for a beat I made. Producer keeps 50% publishing, artist gets master rights.
-                </div>
-              </div>
-              {/* Agent response */}
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <div style={{
-                  width: 28, height: 28, borderRadius: "50%",
-                  backgroundColor: "#C9A227", display: "flex", alignItems: "center", justifyContent: "center",
-                  flexShrink: 0, marginTop: 2,
-                }}>
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: "#050505" }} />
-                </div>
-                <div style={{
-                  maxWidth: "80%",
-                  padding: "12px 16px",
-                  borderRadius: "10px 10px 10px 2px",
-                  backgroundColor: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  color: "#FAFAFA",
-                  fontSize: 13,
-                  lineHeight: 1.7,
-                }}>
-                  <strong>Music Production Agreement</strong> — here's what I've drafted:
-                  <br /><br />
-                  • Producer: <span style={{ color: "#C9A227" }}>50% publishing</span>, producer royalties
-                  <br />
-                  • Artist/Client: <span style={{ color: "#C9A227" }}>Master rights</span>, creative control
-                  <br />
-                  • 16 standard fields filled from your description
-                  <br /><br />
-                  Ready to generate the full PDF. Would you like to review the fields first?
-                </div>
-              </div>
-            </div>
-
-            {/* Chat input */}
-            <div style={{
-              marginTop: 16,
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: 8,
-              padding: "10px 14px",
-              display: "flex", alignItems: "center", gap: 8,
-            }}>
-              <input
-                disabled
-                placeholder="Describe the contract you need..."
-                style={{
-                  flex: 1, background: "transparent", border: "none",
-                  outline: "none", color: "rgba(250,250,250,0.3)", fontFamily: "inherit",
-                  fontSize: 13,
-                }}
-              />
-              <span style={{
-                display: "flex", alignItems: "center", gap: 6,
-                background: "#CC0000", color: "#fff", border: "none",
-                borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 600,
-                opacity: 0.4,
-              }}>
-                Send <ArrowRight className="w-3 h-3" />
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ TEMPLATES ═══ */}
-      <section id="templates" style={{ padding: "100px 32px" }}>
-        <div className="container mx-auto">
-          <div className="flex flex-wrap justify-between items-end gap-6 mb-12">
-            <div>
-              <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: "#C9A227", fontFamily: "var(--font-mono)" }}>
-                // The Library
-              </p>
-              <h2 style={{
-                fontFamily: "var(--font-serif)", fontSize: "clamp(28px, 4vw, 44px)",
-                fontWeight: 700, letterSpacing: "-0.02em", color: "#FAFAFA",
-              }}>
-                Twenty-one contracts.<br />
-                <em style={{ fontStyle: "italic", color: "#C9A227" }}>Every situation in the room.</em>
-              </h2>
-            </div>
-          </div>
-
-          {/* Search + Filters */}
-          <div className="flex flex-col gap-4 mb-10">
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-30" />
-              <input
-                placeholder="Search contracts..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: "100%", padding: "10px 14px 10px 36px",
-                  background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
-                  borderRadius: 8, color: "#FAFAFA", fontFamily: "inherit", fontSize: 13,
-                  outline: "none",
-                }}
-              />
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              <button
-                onClick={() => setSelectedCategory(null)}
-                style={{
-                  padding: "7px 14px", borderRadius: 999, border: "1px solid",
-                  borderColor: !selectedCategory ? "#C9A227" : "rgba(255,255,255,0.1)",
-                  background: !selectedCategory ? "#C9A227" : "transparent",
-                  color: !selectedCategory ? "#050505" : "rgba(250,250,250,0.5)",
-                  fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 600,
-                  letterSpacing: "0.08em", textTransform: "uppercase",
-                  cursor: "pointer", transition: "all 200ms",
-                }}>
-                All <span style={{ marginLeft: 6, opacity: 0.6 }}>{contractTemplates.length}</span>
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  style={{
-                    padding: "7px 14px", borderRadius: 999, border: "1px solid",
-                    borderColor: selectedCategory === cat ? "#C9A227" : "rgba(255,255,255,0.1)",
-                    background: selectedCategory === cat ? "#C9A227" : "transparent",
-                    color: selectedCategory === cat ? "#050505" : "rgba(250,250,250,0.5)",
-                    fontFamily: "var(--font-mono)", fontSize: 10, fontWeight: 600,
-                    letterSpacing: "0.08em", textTransform: "uppercase",
-                    cursor: "pointer", transition: "all 200ms",
-                  }}>
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Template Grid */}
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-            gap: 16,
-          }}>
-            {filteredContracts.map((contract) => (
-              <Link
-                key={contract.id}
-                href={`/generate?template=${contract.slug}`}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div
-                  className="magnetic-btn"
-                  style={{
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                    borderRadius: 10,
-                    overflow: "hidden",
-                    display: "flex", flexDirection: "column",
-                    cursor: "pointer",
-                  }}
-                >
-                  {/* Cover image placeholder */}
-                  <div style={{
-                    aspectRatio: "16/10",
-                    position: "relative",
-                    overflow: "hidden",
-                    background: "linear-gradient(135deg, rgba(204,0,0,0.2), rgba(201,162,39,0.1))",
-                  }}>
-                    <span style={{
-                      position: "absolute", top: 12, left: 12,
-                      fontFamily: "var(--font-mono)", fontSize: 9,
-                      letterSpacing: "0.14em", textTransform: "uppercase",
-                      background: "rgba(5,5,5,0.85)", color: "#FAFAFA",
-                      padding: "4px 8px", borderRadius: 999,
-                    }}>
-                      {contract.category}
-                    </span>
-                    <div style={{
-                      position: "absolute", bottom: 10, left: 12, right: 12,
-                      display: "flex", justifyContent: "space-between",
-                      fontFamily: "var(--font-mono)", fontSize: 9,
-                      letterSpacing: "0.06em", textTransform: "uppercase",
-                      color: "rgba(250,250,250,0.4)",
-                    }}>
-                      <span>{contract.fields.length} fields</span>
-                      <span>0 required</span>
-                    </div>
-                  </div>
-                  {/* Body */}
-                  <div style={{ padding: "18px 18px 16px", flex: 1, display: "flex", flexDirection: "column" }}>
-                    <h3 className="text-[16px] font-bold text-white mb-2" style={{ letterSpacing: "-0.01em" }}>
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 className="font-serif text-lg font-bold text-white group-hover:text-[#C9A227] transition-colors">
                       {contract.name}
                     </h3>
-                    <p className="text-[12px] leading-relaxed mb-4 flex-1" style={{ color: "rgba(250,250,250,0.4)" }}>
+                    <p className="text-sm text-white/55 mt-1.5 line-clamp-2 leading-relaxed">
                       {contract.description}
                     </p>
-                    <div style={{
-                      paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.06)",
-                      display: "flex", justifyContent: "space-between", alignItems: "center",
-                      fontFamily: "var(--font-mono)", fontSize: 10,
-                      color: "rgba(250,250,250,0.3)",
-                    }}>
-                      <span>Preview</span>
-                      <span style={{ color: "#C9A227", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                        Generate →
-                      </span>
-                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3 text-xs font-medium">
+                    <Link
+                      href={`/preview/${encodeURIComponent(contract.slug)}`}
+                      className="text-white/55 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Preview
+                    </Link>
+                    <Link
+                      href={`/generate?template=${encodeURIComponent(contract.slug)}`}
+                      className="text-[#C9A227] inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform"
+                    >
+                      Draft in Wizard
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
 
           {filteredContracts.length === 0 && (
-            <div className="text-center py-16">
-              <FileText className="w-10 h-10 mx-auto mb-4" style={{ color: "rgba(250,250,250,0.15)" }} />
-              <p className="text-white/30">No contracts found. Try a different search.</p>
+            <div className="py-16 text-center rounded-lg border border-white/10 bg-[#0A0A0A]">
+              <p className="text-white/60 text-sm">
+                No contracts matched &ldquo;{searchQuery}&rdquo;. Try another keyword or ask the Contract Agent directly.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setSearchQuery("")
+                  setSelectedCategory("All")
+                }}
+                className="mt-4 border-white/15 bg-transparent text-white"
+              >
+                Reset Filters
+              </Button>
             </div>
           )}
-        </div>
-      </section>
+        </section>
 
-      {/* ═══ FEATURES ═══ */}
-      <section style={{
-        padding: "100px 32px",
-        background: "#0A0A0A",
-        borderTop: "1px solid rgba(255,255,255,0.06)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-      }}>
-        <div className="container mx-auto text-center mb-16">
-          <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: "#C9A227", fontFamily: "var(--font-mono)" }}>
-            // Features
-          </p>
-          <h2 style={{
-            fontFamily: "var(--font-serif)", fontSize: "clamp(28px, 4vw, 44px)",
-            fontWeight: 700, letterSpacing: "-0.02em", color: "#FAFAFA",
-          }}>
-            Everything you need for<br />
-            <em style={{ fontStyle: "italic", color: "#C9A227" }}>music contracts</em>
-          </h2>
-        </div>
-
-        <div className="container mx-auto" style={{
-          display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16,
-        }}>
-          {[
-            { icon: Sparkles, title: "AI Generation", desc: "Complete contracts in minutes with AI that knows music industry language." },
-            { icon: Brain, title: "Smart Analysis", desc: "Upload any contract and AI will flag issues, explain clauses, and suggest improvements." },
-            { icon: Download, title: "PDF Export", desc: "Professional, print-ready PDFs formatted for signing and filing." },
-            { icon: Shield, title: "Industry Standard", desc: "Every template vetted against real music industry agreements." },
-          ].map((feat, i) => {
-            const Icon = feat.icon
-            return (
-              <div key={i} style={{
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid rgba(255,255,255,0.06)",
-                borderRadius: 10, padding: "28px 24px",
-                transition: "all 300ms",
-              }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-3px)"
-                  e.currentTarget.style.boxShadow = "0 16px 40px rgba(0,0,0,0.3)"
-                  e.currentTarget.style.borderColor = "rgba(201,162,39,0.3)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "translateY(0)"
-                  e.currentTarget.style.boxShadow = "none"
-                  e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"
-                }}
-              >
-                <div style={{
-                  width: 40, height: 40, borderRadius: 8,
-                  background: "rgba(201,162,39,0.1)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  marginBottom: 16,
-                }}>
-                  <Icon className="w-5 h-5" style={{ color: "#C9A227" }} />
-                </div>
-                <h3 className="text-[16px] font-bold text-white mb-2">{feat.title}</h3>
-                <p className="text-[13px] leading-relaxed" style={{ color: "rgba(250,250,250,0.4)" }}>{feat.desc}</p>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* ═══ TESTIMONIALS ═══ */}
-      <section style={{ padding: "100px 32px" }}>
-        <div className="container mx-auto text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4" style={{ fontFamily: "var(--font-serif)" }}>
-            Trusted by Music Professionals
-          </h2>
-        </div>
-        <div className="container mx-auto" style={{
-          display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16,
-        }}>
-          {[
-            { quote: "Saved me thousands in legal fees. The contracts are professional and comprehensive.", author: "Marcus J.", role: "Independent Producer" },
-            { quote: "Finally, contracts that actually understand the music industry. Game changer.", author: "Sarah L.", role: "Artist Manager" },
-            { quote: "I use Rostr Contracts for all my client agreements. Fast, reliable, professional.", author: "James K.", role: "Session Musician" },
-          ].map((t, i) => (
-            <div key={i} style={{
-              background: "rgba(255,255,255,0.02)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 10, padding: "28px 24px",
-            }}>
-              <div className="flex gap-1 mb-4">
-                {[...Array(5)].map((_, j) => (
-                  <Star key={j} className="w-3.5 h-3.5 fill-[#C9A227] text-[#C9A227]" />
-                ))}
-              </div>
-              <p className="text-[13px] leading-relaxed mb-4" style={{ color: "rgba(250,250,250,0.6)", fontStyle: "italic" }}>
-                "{t.quote}"
+        {/* How ArtispreneurContracts Works */}
+        <section className="border-y border-white/[0.08] bg-[#080808]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24 space-y-12">
+            <div className="max-w-2xl">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] font-semibold">
+                Built for Real Music Deals
               </p>
-              <div>
-                <p className="text-[13px] font-semibold text-white">{t.author}</p>
-                <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.3)" }}>{t.role}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ═══ CTA ═══ */}
-      <section style={{
-        padding: "120px 32px",
-        background: "radial-gradient(ellipse 60% 60% at 50% 100%, rgba(204,0,0,0.15), transparent 70%), #0A0A0A",
-        textAlign: "center",
-        borderTop: "1px solid rgba(255,255,255,0.06)",
-        position: "relative",
-        overflow: "hidden",
-      }}>
-        <div className="container mx-auto relative z-10">
-          <h2 style={{
-            fontFamily: "var(--font-serif)", fontSize: "clamp(32px, 5vw, 56px)",
-            fontWeight: 700, letterSpacing: "-0.03em", color: "#FAFAFA", margin: "0 0 16px",
-          }}>
-            Every artist deserves<br />
-            <em style={{ fontStyle: "italic", color: "#C9A227", fontSize: "clamp(40px, 6vw, 72px)", display: "block" }}>
-              good contracts.
-            </em>
-          </h2>
-          <p className="text-[15px] leading-relaxed mb-10" style={{ color: "rgba(250,250,250,0.4)", maxWidth: 480, margin: "0 auto 40px" }}>
-            Join thousands of musicians, producers, and managers who protect their work with AI-powered contracts — free.
-          </p>
-          <div className="flex gap-3 justify-center flex-wrap">
-            <Link href="/auth/sign-up">
-              <button style={{
-                background: "#CC0000", color: "#fff", border: "none",
-                borderRadius: 8, padding: "15px 36px", fontSize: 15, fontWeight: 700,
-                cursor: "pointer", fontFamily: "inherit",
-                transition: "all 200ms ease",
-              }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-2px)"
-                  e.currentTarget.style.boxShadow = "0 8px 32px rgba(204,0,0,0.35)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "translateY(0)"
-                  e.currentTarget.style.boxShadow = "none"
-                }}
-              >
-                Get Started Free <ArrowRight className="w-4 h-4 ml-1 inline" />
-              </button>
-            </Link>
-            <Link href="#templates">
-              <button style={{
-                background: "transparent", color: "rgba(250,250,250,0.7)",
-                border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8,
-                padding: "15px 28px", fontSize: 15, fontWeight: 500,
-                cursor: "pointer", fontFamily: "inherit",
-              }}>
-                Browse Templates
-              </button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ FOOTER ═══ */}
-      <footer style={{ borderTop: "1px solid rgba(255,255,255,0.06)", padding: "40px 32px" }}>
-        <div className="container mx-auto text-center">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <span style={{ fontFamily: "var(--font-serif)", fontSize: 14, fontWeight: 700, color: "#FAFAFA" }}>
-              Rostr<span style={{ color: "#C9A227" }}>Contracts</span>
-            </span>
-            <span className="text-[8px] font-bold tracking-[0.12em] uppercase" style={{ color: "rgba(255,255,255,0.2)" }}>
-              by Artispreneur
-            </span>
-          </div>
-          <p className="text-[12px]" style={{ color: "rgba(250,250,250,0.2)" }}>
-            &copy; {new Date().getFullYear()} Artispreneur. All rights reserved.
-          </p>
-        </div>
-      </footer>
-    </div>
-  )
-}
-
-/* ════════════════════════════════════════════════════
-   DASHBOARD — Authenticated users
-   ════════════════════════════════════════════════════ */
-function Dashboard() {
-  const [profile, setProfile] = useState<any>(null)
-  const [savedContracts, setSavedContracts] = useState<any[]>([])
-  const [recentChats, setRecentChats] = useState<any[]>([])
-
-  useEffect(() => {
-    try {
-      const p = localStorage.getItem("artispreneur_profile")
-      if (p) setProfile(JSON.parse(p))
-      const saved = localStorage.getItem("artispreneur_saved_contracts")
-      if (saved) setSavedContracts(JSON.parse(saved))
-      const chats = localStorage.getItem("artispreneur_chats")
-      if (chats) setRecentChats(JSON.parse(chats).slice(0, 4))
-    } catch {}
-  }, [])
-
-  const displayName = profile?.stageName || profile?.firstName || "Artist"
-  const initial = displayName[0]?.toUpperCase() || "A"
-
-  const quickContracts = contractTemplates.slice(0, 6)
-
-  return (
-    <div style={{ backgroundColor: "#050505", minHeight: "100vh" }}>
-      <Header />
-
-      {/* Welcome Banner */}
-      <section style={{
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        background: "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201,162,39,0.06), transparent 60%), #050505",
-      }}>
-        <div className="container mx-auto px-4 py-8 md:py-10">
-          <div style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            flexWrap: "wrap", gap: 16,
-          }}>
-            <div className="flex items-center gap-4">
-              <div style={{
-                width: 44, height: 44, borderRadius: "50%",
-                backgroundColor: "#CC0000", color: "#fff",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontWeight: 700, fontSize: 16, flexShrink: 0,
-              }}>
-                {initial}
-              </div>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                  Welcome{displayName ? `, ${displayName}` : " back"}
-                </h1>
-                <p className="text-[13px]" style={{ color: "rgba(250,250,250,0.4)" }}>
-                  Your contract agent is ready. Generate, review, or manage your contracts.
-                </p>
-              </div>
-            </div>
-            <Link href="/generate">
-              <button style={{
-                background: "#CC0000", color: "#fff", border: "none",
-                borderRadius: 8, padding: "12px 24px", fontSize: 14, fontWeight: 700,
-                cursor: "pointer", fontFamily: "inherit",
-                display: "flex", alignItems: "center", gap: 8,
-                transition: "all 200ms ease",
-              }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-1px)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "translateY(0)"
-                }}
-              >
-                <Sparkles className="w-4 h-4" /> New Contract
-              </button>
-            </Link>
-          </div>
-
-          {/* Stats */}
-          <div style={{
-            display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-            gap: 12, marginTop: 24,
-          }}>
-            {[
-              { label: "Saved Contracts", value: savedContracts.length, icon: FileText, color: "#C9A227" },
-              { label: "Templates", value: contractTemplates.length, icon: LayoutDashboard, color: "#CC0000" },
-              { label: "Free Tier", value: "Unlimited", icon: Crown, color: "#C9A227" },
-            ].map((stat, i) => {
-              const Icon = stat.icon
-              return (
-                <div key={i} style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  borderRadius: 8, padding: "14px 16px",
-                  display: "flex", alignItems: "center", gap: 12,
-                }}>
-                  <div style={{
-                    width: 34, height: 34, borderRadius: 8,
-                    background: `${stat.color}15`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    <Icon className="w-4 h-4" style={{ color: stat.color }} />
-                  </div>
-                  <div>
-                    <p className="text-lg font-bold text-white">{stat.value}</p>
-                    <p className="text-[10px] tracking-[0.04em] uppercase" style={{ color: "rgba(250,250,250,0.3)" }}>
-                      {stat.label}
-                    </p>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Main Dashboard Content */}
-      <section className="container mx-auto px-4 py-8">
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 300px",
-          gap: 20,
-        }}>
-          {/* Left: Quick Generate + Recent */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            {/* AI Contract Agent Card */}
-            <div style={{
-              background: "rgba(255,255,255,0.02)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 10, padding: "24px 28px",
-            }}>
-              <div className="flex items-center gap-3 mb-4">
-                <div style={{
-                  width: 38, height: 38, borderRadius: 8,
-                  background: "rgba(201,162,39,0.15)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}>
-                  <MessageSquare className="w-5 h-5" style={{ color: "#C9A227" }} />
-                </div>
-                <div>
-                  <h3 className="text-[15px] font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                    AI Contract Agent
-                  </h3>
-                  <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.35)" }}>
-                    Describe your contract needs in plain English
-                  </p>
-                </div>
-              </div>
-              <div style={{
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                borderRadius: 8, padding: "12px 16px", marginBottom: 12,
-              }}>
-                <textarea
-                  placeholder='e.g., "I need an artist management agreement with 15% commission for a 2-year term..."'
-                  rows={3}
-                  style={{
-                    width: "100%", background: "transparent", border: "none",
-                    outline: "none", color: "#FAFAFA", fontFamily: "inherit",
-                    fontSize: 13, resize: "none", lineHeight: 1.6,
-                  }}
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex gap-2">
-                  {["Recording", "Management", "Production"].map((cat) => (
-                    <span key={cat} style={{
-                      padding: "4px 10px", borderRadius: 999,
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      fontFamily: "var(--font-mono)", fontSize: 9,
-                      letterSpacing: "0.06em", textTransform: "uppercase",
-                      color: "rgba(250,250,250,0.35)", cursor: "pointer",
-                    }}>
-                      {cat}
-                    </span>
-                  ))}
-                </div>
-                <Link href="/generate">
-                  <button style={{
-                    background: "#C9A227", color: "#050505", border: "none",
-                    borderRadius: 6, padding: "8px 18px", fontSize: 12, fontWeight: 700,
-                    cursor: "pointer", fontFamily: "inherit",
-                    display: "flex", alignItems: "center", gap: 6,
-                  }}>
-                    Generate <Sparkles className="w-3 h-3" />
-                  </button>
-                </Link>
-              </div>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white mt-1.5">
+                From Studio Handshake to Signed PDF in One Workspace
+              </h2>
             </div>
 
-            {/* Quick Templates */}
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-[14px] font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                  Quick Templates
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="rounded-lg border border-white/10 bg-[#0A0A0A] p-6 space-y-3">
+                <Sparkles className="h-6 w-6 text-[#C9A227]" />
+                <h3 className="font-serif text-xl font-bold text-white">
+                  Guided Wizard & Auto-Branding
                 </h3>
-                <Link href="/templates" className="text-[11px] font-semibold" style={{ color: "#C9A227" }}>
-                  View all →
-                </Link>
+                <p className="text-sm text-white/55 leading-relaxed">
+                  Step through conversational paginated questions with clear required/skippable options — auto-filled from your Contract Arsenal and assembled deterministically at zero token cost.
+                </p>
               </div>
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-                gap: 10,
-              }}>
-                {quickContracts.map((c) => (
-                  <Link key={c.id} href={`/generate?template=${c.slug}`} style={{ textDecoration: "none" }}>
-                    <div style={{
-                      background: "rgba(255,255,255,0.02)",
-                      border: "1px solid rgba(255,255,255,0.06)",
-                      borderRadius: 8, padding: "14px 16px",
-                      transition: "all 200ms", cursor: "pointer",
-                    }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(201,162,39,0.3)"
-                        e.currentTarget.style.background = "rgba(255,255,255,0.04)"
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"
-                        e.currentTarget.style.background = "rgba(255,255,255,0.02)"
-                      }}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[9px] font-bold tracking-[0.08em] uppercase px-2 py-0.5 rounded" style={{
-                          background: "rgba(201,162,39,0.1)", color: "#C9A227", fontFamily: "var(--font-mono)",
-                        }}>
-                          {c.category}
-                        </span>
-                      </div>
-                      <p className="text-[12px] font-semibold text-white mb-1">{c.name}</p>
-                      <p className="text-[10px]" style={{ color: "rgba(250,250,250,0.3)" }}>
-                        {c.fields.length} fields
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+
+              <div className="rounded-lg border border-white/10 bg-[#0A0A0A] p-6 space-y-3">
+                <Scale className="h-6 w-6 text-[#C9A227]" />
+                <h3 className="font-serif text-xl font-bold text-white">
+                  Red / Yellow / Green Risk Review
+                </h3>
+                <p className="text-sm text-white/55 leading-relaxed">
+                  Paste any contract sent to you by a label, manager, or brand to spot perpetual grants, work-for-hire traps, and cross-collateralization in plain English.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-white/10 bg-[#0A0A0A] p-6 space-y-3">
+                <PenTool className="h-6 w-6 text-[#C9A227]" />
+                <h3 className="font-serif text-xl font-bold text-white">
+                  Free Internal E-Sign Engine
+                </h3>
+                <p className="text-sm text-white/55 leading-relaxed">
+                  Send contracts directly through our built-in SHA-256 sealed signing room with no paid e-sign API key required, plus downloadable executed PDFs and audit certificates.
+                </p>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Right Sidebar */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Recent Contracts */}
-            <div style={{
-              background: "rgba(255,255,255,0.02)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 10, padding: "18px 20px",
-            }}>
-              <h4 className="text-[12px] font-bold text-white/40 tracking-[0.08em] uppercase mb-3">
-                Recent Contracts
-              </h4>
-              {savedContracts.length > 0 ? (
-                savedContracts.slice(0, 4).map((c: any, i: number) => (
-                  <div key={i} style={{
-                    display: "flex", alignItems: "center", gap: 10,
-                    padding: "8px 0", borderBottom: i < Math.min(savedContracts.length - 1, 3) ? "1px solid rgba(255,255,255,0.04)" : "none",
-                  }}>
-                    <FileText className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "#C9A227", opacity: 0.5 }} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-white truncate">{c.title || "Contract"}</p>
-                      <p className="text-[9px]" style={{ color: "rgba(250,250,250,0.2)" }}>
-                        {new Date(c.created_at || Date.now()).toLocaleDateString()}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.2)" }}>
-                  No saved contracts yet. Generate your first one!
-                </p>
-              )}
-            </div>
-
-            {/* Tips */}
-            <div style={{
-              background: "rgba(201,162,39,0.05)",
-              border: "1px solid rgba(201,162,39,0.1)",
-              borderRadius: 10, padding: "18px 20px",
-            }}>
-              <h4 className="text-[12px] font-bold text-[#C9A227] tracking-[0.08em] uppercase mb-3" style={{ fontFamily: "var(--font-mono)" }}>
-                Pro Tip
-              </h4>
-              <p className="text-[12px] leading-relaxed" style={{ color: "rgba(250,250,250,0.45)" }}>
-                Be specific when describing your contract. Mention names, percentages, dates, and special terms — the AI handles the legal language.
+        {/* Transparent Pricing Band */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+          <div className="rounded-xl border border-[#C9A227]/30 bg-gradient-to-br from-[#0F0C06] via-[#0A0A0A] to-[#0A0A0A] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="space-y-3 max-w-xl">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] font-semibold">
+                Artist-Friendly Pricing
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white">
+                $9.99 Per Contract — or $4.99/mo Unlimited.
+              </h2>
+              <p className="text-sm sm:text-base text-white/60 leading-relaxed">
+                Lock down every release, show, beat lease, and sponsorship without $400/hour legal retainers. Cancel your monthly membership anytime.
               </p>
             </div>
 
-            {/* Quick Links */}
-            <div style={{
-              background: "rgba(255,255,255,0.02)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              borderRadius: 10, padding: "18px 20px",
-            }}>
-              <h4 className="text-[12px] font-bold text-white/40 tracking-[0.08em] uppercase mb-3">
-                Quick Links
-              </h4>
-              <div className="flex flex-col gap-2">
-                {[
-                  { label: "Browse Templates", href: "/templates", icon: FileText },
-                  { label: "Generate Contract", href: "/generate", icon: Sparkles },
-                  { label: "Pricing", href: "/pricing", icon: Crown },
-                ].map((link) => {
-                  const Icon = link.icon
-                  return (
-                    <Link key={link.href} href={link.href} style={{ textDecoration: "none" }}>
-                      <div className="flex items-center gap-2 py-2 px-2 rounded-md transition-colors"
-                        style={{ color: "rgba(250,250,250,0.5)" }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = "rgba(255,255,255,0.04)"
-                          e.currentTarget.style.color = "#FAFAFA"
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = "transparent"
-                          e.currentTarget.style.color = "rgba(250,250,250,0.5)"
-                        }}
-                      >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span className="text-[12px] font-medium">{link.label}</span>
-                      </div>
-                    </Link>
-                  )
-                })}
-              </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button
+                asChild
+                className="h-12 px-6 bg-[#C9A227] hover:bg-[#b59120] text-black font-semibold"
+              >
+                <Link href="/checkout/unlimited">
+                  Start $4.99/mo Membership
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-12 px-6 border-white/20 bg-transparent text-white hover:bg-white/10"
+              >
+                <Link href="/pricing">Compare Plans</Link>
+              </Button>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Footer */}
-      <footer style={{ borderTop: "1px solid rgba(255,255,255,0.06)", padding: "32px", marginTop: 40 }}>
-        <div className="container mx-auto text-center">
-          <p className="text-[11px]" style={{ color: "rgba(250,250,250,0.2)" }}>
-            &copy; {new Date().getFullYear()} Artispreneur. All rights reserved.
-          </p>
+      {/* Clean Minimal Footer */}
+      <footer className="border-t border-white/[0.08] bg-[#050505]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <p className="font-serif text-lg font-bold text-white">
+              Artispreneur<span className="text-[#C9A227]">Contracts</span>
+            </p>
+            <p className="text-xs text-white/45 mt-1">
+              Powered by Artispreneur · Music business legal templates & workflow tools (not a law firm).
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-6 text-xs text-white/55">
+            <Link href="/generate" className="hover:text-white transition-colors">
+              Contract Agent
+            </Link>
+            <Link href="/templates" className="hover:text-white transition-colors">
+              30 Templates
+            </Link>
+            <Link href="/pricing" className="hover:text-white transition-colors">
+              Pricing
+            </Link>
+            <Link href="/dashboard" className="hover:text-white transition-colors">
+              Vault Dashboard
+            </Link>
+          </div>
         </div>
       </footer>
     </div>
   )
-}
-
-/* ════════════════════════════════════════════════════
-   MAIN PAGE — Route based on auth state
-   ════════════════════════════════════════════════════ */
-export default function HomePage() {
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    setLoggedIn(localStorage.getItem("artispreneur_logged_in") === "true")
-  }, [])
-
-  if (loggedIn === null) {
-    return (
-      <div style={{ backgroundColor: "#050505", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 24, height: 24, borderRadius: "50%", border: "2px solid rgba(201,162,39,0.3)", borderTopColor: "#C9A227", animation: "spin 0.8s linear infinite" }} />
-      </div>
-    )
-  }
-
-  if (loggedIn) return <Dashboard />
-  return <LandingPage />
 }

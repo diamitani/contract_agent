@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Global Hardened Helpers ───────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidToken(token) {
+      return token is string && token.size() >= 16 && token.size() <= 128 && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ─── Entity Validation Blueprints ──────────────────────────
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'stageName',
+          'artistType', 'genre', 'careerStage', 'contractDefaults', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('stageName' in data) || (data.stageName is string && data.stageName.size() <= 120))
+        && (!('artistType' in data) || (data.artistType is string && data.artistType.size() <= 80))
+        && (!('genre' in data) || (data.genre is string && data.genre.size() <= 80))
+        && (!('careerStage' in data) || (data.careerStage is string && data.careerStage.size() <= 80))
+        && (!('contractDefaults' in data) || data.contractDefaults is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedContract(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'templateSlug', 'title', 'category',
+          'content', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'templateSlug', 'title', 'category',
+          'content', 'fields', 'deliverables', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && isValidId(data.ownerUid)
+        && data.templateSlug is string && data.templateSlug.size() >= 1 && data.templateSlug.size() <= 100
+        && data.templateSlug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 150000
+        && (!('fields' in data) || data.fields is map)
+        && (!('deliverables' in data) || data.deliverables is map)
+        && data.status is string && data.status in ['draft', 'finalized', 'sent', 'signed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSignatureRequest(data, tokenId) {
+      return data.keys().hasAll([
+          'token', 'ownerUid', 'contractTitle', 'contractContent',
+          'contentHash', 'senderName', 'provider', 'signers',
+          'status', 'auditLog', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'token', 'ownerUid', 'contractId', 'contractTitle', 'contractContent',
+          'contentHash', 'senderName', 'senderEmail', 'note', 'provider',
+          'externalDocumentId', 'externalSignUrl', 'signers', 'status',
+          'auditLog', 'createdAt', 'updatedAt', 'completedAt'
+        ])
+        && isValidToken(data.token) && data.token == tokenId
+        && isValidId(data.ownerUid)
+        && (!('contractId' in data) || (data.contractId is string && data.contractId.size() <= 128))
+        && data.contractTitle is string && data.contractTitle.size() >= 1 && data.contractTitle.size() <= 200
+        && data.contractContent is string && data.contractContent.size() >= 1 && data.contractContent.size() <= 150000
+        && data.contentHash is string && data.contentHash.size() >= 8 && data.contentHash.size() <= 128
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+        && (!('senderEmail' in data) || (data.senderEmail is string && data.senderEmail.size() <= 254))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 1000))
+        && data.provider is string && data.provider in ['native', 'opensign', 'documenso']
+        && (!('externalDocumentId' in data) || (data.externalDocumentId is string && data.externalDocumentId.size() <= 200))
+        && (!('externalSignUrl' in data) || (data.externalSignUrl is string && data.externalSignUrl.size() <= 500))
+        && data.signers is list && data.signers.size() >= 1 && data.signers.size() <= 10
+        && data.signers[0] is map
+        && data.status is string && data.status in ['pending', 'partially_signed', 'completed']
+        && data.auditLog is list && data.auditLog.size() >= 1 && data.auditLog.size() <= 50
+        && data.auditLog[0] is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('completedAt' in data) || data.completedAt is timestamp);
+    }
+
+    // ─── /users/{userId} ───────────────────────────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'stageName', 'artistType', 'genre', 'careerStage', 'contractDefaults', 'email', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // ─── /contracts/{contractId} ───────────────────────────────
+    match /contracts/{contractId} {
+      allow get: if isValidId(contractId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(contractId)
+        && isValidSavedContract(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(contractId)
+        && existing().ownerUid == request.auth.uid
+        && isValidSavedContract(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit contract content/metadata
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'content', 'fields', 'deliverables', 'status', 'updatedAt'
+          ]) ||
+          // Action: Update status only
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if isValidId(contractId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+    }
+
+    // ─── /signatureRequests/{token} ────────────────────────────
+    match /signatureRequests/{token} {
+      // Single-document get allowed by exact unguessable token (min 16 chars)
+      allow get: if isValidToken(token);
+      // Listing strictly scoped to envelope owner
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidToken(token)
+        && isValidSignatureRequest(incoming(), token)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidToken(token)
+        && existing().status != 'completed'
+        && isValidSignatureRequest(incoming(), token)
+        && incoming().token == existing().token
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().contractTitle == existing().contractTitle
+        && incoming().contractContent == existing().contractContent
+        && incoming().contentHash == existing().contentHash
+        && incoming().senderName == existing().senderName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Designated signer records signature & audit event
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'signers', 'status', 'auditLog', 'updatedAt', 'completedAt'
+          ]) ||
+          // Action 2: Owner attaches external OpenSign/Documenso dispatch reference
+          (
+            isVerifiedUser()
+            && existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'provider', 'externalDocumentId', 'externalSignUrl', 'auditLog', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidToken(token) && isSignedIn() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}
