@@ -1,14 +1,15 @@
-"""Drafting engine — generates complete contracts using deterministic templates + latent AI fusion."""
+"""Drafting worker: the prompt and the no-model fallback for draft mode.
+
+The drafting run itself happens on the agent path (path.py); generate_contract()
+is kept as a wrapper so existing callers and routes keep working.
+"""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from . import library_index
 from . import safety as agent_safety
-from . import output as agent_output
-from .llm import compose_system_prompt, call_llm
 
 # Fallback contracts generated without AI — used when all LLM providers are down
 FALLBACK_CLAUSES = {
@@ -42,106 +43,56 @@ def generate_contract(
     chat_input: str | None = None,
     user_is_artist: bool = True,
 ) -> dict[str, Any]:
-    """Generate a complete contract using the deterministic template + latent AI.
+    """Draft a contract. A thin wrapper: the work happens on the agent path (path.py).
 
-    Args:
-        template_slug: The YAML record ID (e.g., "production-agreement")
-        fields: User-provided field values (name, date, amount, etc.)
-        chat_input: Optional free-text instructions from the user
-        user_is_artist: Whether the user is the artist (affects protective defaults)
-
-    Returns:
-        dict with content, model_used, template_name, deliverables
+    Returns the same keys as before (content, model_used, template_name,
+    template_slug, deliverables) plus open_items, next_action and receipt.
     """
-    # --- DETERMINISTIC LAYER ---
-    template_meta = library_index.get_template(template_slug)
-    if not template_meta:
-        return {
-            "content": _generic_fallback(template_slug, fields),
-            "model_used": "fallback",
-            "template_name": template_slug.replace("-", " ").title(),
-            "note": f"Template '{template_slug}' not found in library — using generic fallback",
-        }
+    from . import path as agent_path
 
-    template_text = library_index.load_template_text(template_slug) or ""
-    questionnaire_text = library_index.load_questionnaire(template_slug) or ""
-
-    # Build user prompt with all field data
-    user_prompt_parts = [
-        f"Draft a complete {template_meta['title']} using the template below as your base.",
-        "",
-        "## User-Provided Fields",
-        json.dumps(fields, indent=2),
-    ]
-
-    if chat_input:
-        user_prompt_parts.extend([
-            "",
-            "## Additional User Instructions",
-            chat_input,
-        ])
-
-    user_prompt_parts.extend([
-        "",
-        "## Requirements",
-        "- Produce the COMPLETE contract — every section fully written out.",
-        "- Do NOT abbreviate, summarize, or skip sections.",
-        "- Replace ALL placeholders with the values provided.",
-        "- If a value wasn't provided, use a reasonable default (not [BLANK]).",
-        "- Include the attorney-review notice at the end.",
-        "- Format with clear section numbering and professional contract layout.",
-    ])
-
-    user_prompt = "\n".join(user_prompt_parts)
-
-    # --- LATENT LAYER (AI with structured context) ---
-    system_prompt = compose_system_prompt(
-        template_text=template_text,
-        template_metadata=template_meta,
-        questionnaire_text=questionnaire_text,
-        mode="draft",
-        user_is_artist=user_is_artist,
+    result = agent_path.run(
+        agent_path.AgentRequest(
+            message=chat_input or "",
+            mode="draft",
+            template_slug=template_slug,
+            fields=fields,
+            user_is_artist=user_is_artist,
+        )
     )
-
-    model_used = "unknown"
-    content = ""
-
-    try:
-        content = call_llm(system_prompt, user_prompt, max_tokens=8000, temperature=0.3)
-        model_used = "ai"
-    except Exception as e:
-        # Fallback: generate from template structure without AI
-        content = _fallback_contract(template_slug, fields, template_meta, chat_input)
-        model_used = "fallback-template"
-        print(f"[draft] LLM unavailable, using template fallback: {e}")
-
-    # --- POST-PROCESSING ---
-    # Strip any remaining [PLACEHOLDER] patterns
-    import re
-    content = re.sub(r'\[(BLANK|TO BE COMPLETED|INSERT|PLACEHOLDER)[^\]]*\]', '________', content)
-
-    # Append attorney notice if not already present
-    if "attorney" not in content.lower()[-500:] and "legal advice" not in content.lower()[-500:]:
-        content += f"\n\n---\n\n{agent_safety.get_attorney_review_notice()}"
-
-    # Generate deliverables
-    deliverables = agent_output.build_all_deliverables(
-        contract_content=content,
-        template_name=template_meta["title"],
-        fields=fields,
-        template_slug=template_slug,
-    )
-
     return {
-        "content": content,
-        "model_used": model_used,
-        "template_name": template_meta["title"],
+        "content": result["output"],
+        "model_used": result["model_used"],
+        "template_name": result["template_name"],
         "template_slug": template_slug,
-        "deliverables": deliverables,
+        "deliverables": result.get("deliverables"),
+        "open_items": result["open_items"],
+        "next_action": result["next_action"],
+        "receipt": result["receipt"],
     }
 
 
-def _fallback_contract(
+def draft_user_prompt(template_meta: dict[str, Any], fields: dict[str, Any], chat_input: str | None) -> str:
+    """The task message for one drafting run. The rules live in SOUL.md and the skills."""
+    parts = [
+        f"Draft a complete {template_meta['title']} using the source template as your base.",
+        "",
+        "## The artist's facts (the only source of facts)",
+        json.dumps(fields, indent=2),
+    ]
+    if chat_input:
+        parts += ["", "## What the artist said", chat_input]
+    parts += [
+        "",
+        "## Requirements",
+        "- Write the COMPLETE contract: every section in full, numbered, no summaries.",
+        "- Any fact not given above is written [TO CONFIRM: what is missing]. Never guess it.",
+        "- After the contract: deal summary, assumptions and open items, negotiation notes.",
+        "- End with the attorney-review notice and one next action.",
+    ]
+    return "\n".join(parts)
+
+
+def fallback_contract(
     template_slug: str,
     fields: dict[str, Any],
     template_meta: dict[str, Any],
@@ -171,7 +122,7 @@ def _fallback_contract(
         if key in skip_keys:
             continue
         label = key.replace("_", " ").title()
-        val = value if value else "________"
+        val = value if value else "[TO CONFIRM]"
         lines.append(f"  {label}: {val}")
 
     # Use template-specific fallback clauses if available, otherwise generic
@@ -212,7 +163,7 @@ def _fallback_contract(
     return "\n".join(lines)
 
 
-def _generic_fallback(template_slug: str, fields: dict[str, Any]) -> str:
+def generic_fallback(template_slug: str, fields: dict[str, Any]) -> str:
     """Absolute last-resort generic contract when template isn't even in the library."""
     from datetime import datetime
 
@@ -249,3 +200,7 @@ def _generic_fallback(template_slug: str, fields: dict[str, Any]) -> str:
     ])
 
     return "\n".join(lines)
+
+# Old private names, kept so nothing that imported them breaks.
+_fallback_contract = fallback_contract
+_generic_fallback = generic_fallback

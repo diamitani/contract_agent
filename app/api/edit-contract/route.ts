@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { generateWithFallback } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
 import { getCurrentUser } from "@/lib/auth/current-user"
 
 export async function POST(request: NextRequest) {
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
           "\n"
         : ""
 
-    const prompt = `You are an expert contract editor. You will receive a contract document and an edit instruction. Apply the instruction precisely and return the COMPLETE updated contract text.
+    const prompt = `Apply this edit instruction to the contract below and return the COMPLETE updated contract text.
 
 EDIT INSTRUCTION: ${instruction}
 ${historyContext}
@@ -42,8 +43,9 @@ Rules:
 - Return ONLY the contract text (with optional EDIT NOTE at top)`
 
     const { text } = await generateWithFallback({
-      systemPrompt:
-        "You are a precise contract editor. You return complete, untruncated contract text with edits applied. Never summarize or shorten the contract.",
+      systemPrompt: agentPrompt(
+        "Edit a contract: return the complete, untruncated contract text with the edit applied. Never summarize or shorten it. Any new fact you were not given is written [TO CONFIRM].",
+      ),
       userPrompt: prompt,
       maxOutputTokens: 8000,
       temperature: 0.2,

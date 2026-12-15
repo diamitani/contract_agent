@@ -1,11 +1,14 @@
-"""Contract review engine — analyzes contracts and flags risk with Green/Yellow/Red ratings."""
+"""Review and explain workers: risk patterns, prompts and no-model fallbacks.
+
+The runs themselves happen on the agent path (path.py); review_contract() and
+explain_clause() are kept as wrappers so existing routes keep working.
+"""
 
 from __future__ import annotations
 
 from typing import Any
 
 from . import safety as agent_safety
-from .llm import compose_system_prompt, call_llm
 
 # Fallback risk patterns for deterministic review when AI is unavailable
 RISK_PATTERNS = [
@@ -33,83 +36,35 @@ def review_contract(
     contract_text: str,
     user_is_artist: bool = True,
 ) -> dict[str, Any]:
-    """Review a third-party contract and flag risks.
+    """Review a contract the artist was sent. A thin wrapper over the agent path (path.py).
 
-    Args:
-        contract_text: The full text of the contract to review
-        user_is_artist: Whether the user is the artist (affects perspective)
-
-    Returns:
-        dict with risk_flags, overall_risk, recommendations, attorney_review_recommended
+    Returns the same keys as before (risk_flags, overall_risk, counts,
+    attorney_review_recommended, ai_analysis, summary) plus open_items,
+    next_action and receipt.
     """
-    # --- DETERMINISTIC LAYER: Fast pattern-based risk scan ---
-    deterministic_flags = _scan_risk_patterns(contract_text)
+    from . import path as agent_path
 
-    # --- LATENT LAYER: AI-powered in-depth review ---
-    system_prompt = compose_system_prompt(
-        mode="review",
-        user_is_artist=user_is_artist,
+    result = agent_path.run(
+        agent_path.AgentRequest(mode="review", contract_text=contract_text, user_is_artist=user_is_artist)
     )
+    review = result.get("review") or {
+        "risk_flags": [], "overall_risk": "GREEN", "red_count": 0, "yellow_count": 0, "green_count": 0,
+        "attorney_review_recommended": False, "ai_analysis": "", "summary": result["output"],
+    }
+    return {**review, "next_action": result["next_action"], "receipt": result["receipt"]}
 
-    user_prompt = f"""Review the following contract on behalf of the {'artist' if user_is_artist else 'user'}.
 
-Analyze every section for risk. For each issue found, provide:
-
-1. **Section/Clause**: What part of the contract
-2. **What it says**: The legal language, simplified
-3. **Risk Level**: GREEN (standard/fair), YELLOW (needs attention), RED (high risk)
-4. **Why it matters**: Practical impact on the {'artist' if user_is_artist else 'user'}
-5. **What to ask for**: Specific replacement language or negotiation strategy
-
-Focus on: ownership/rights, payment/royalties, exclusivity, term/termination,
-indemnification, dispute resolution, and creative control.
-
-After your analysis, summarize with an overall risk assessment (GREEN/YELLOW/RED)
-and whether attorney review is recommended.
+def review_user_prompt(contract_text: str, user_is_artist: bool = True) -> str:
+    """The task message for one review run. The method lives in skills/red-flag-auditor."""
+    who = "artist" if user_is_artist else "user"
+    return f"""Review this contract for the {who}, following your skills in order.
 
 --- CONTRACT TEXT ---
 {contract_text[:12000]}
 --- END CONTRACT TEXT ---"""
 
-    ai_flags: list[dict[str, Any]] = []
-    ai_recommendation = ""
-    try:
-        ai_response = call_llm(system_prompt, user_prompt, max_tokens=4000, temperature=0.3)
-        ai_recommendation = ai_response
-    except Exception as e:
-        print(f"[review] AI unavailable, using pattern-based review only: {e}")
 
-    # Merge deterministic and AI findings
-    all_flags = deterministic_flags.copy()
-
-    # Determine overall risk
-    red_count = sum(1 for f in all_flags if f["severity"] == "RED")
-    yellow_count = sum(1 for f in all_flags if f["severity"] == "YELLOW")
-
-    if red_count >= 2:
-        overall_risk = "RED"
-    elif red_count >= 1 or yellow_count >= 3:
-        overall_risk = "YELLOW"
-    elif yellow_count >= 1:
-        overall_risk = "YELLOW"
-    else:
-        overall_risk = "GREEN"
-
-    attorney_recommended = overall_risk in ("RED", "YELLOW") or red_count > 0
-
-    return {
-        "risk_flags": all_flags,
-        "overall_risk": overall_risk,
-        "red_count": red_count,
-        "yellow_count": yellow_count,
-        "green_count": sum(1 for f in all_flags if f["severity"] == "GREEN"),
-        "attorney_review_recommended": attorney_recommended,
-        "ai_analysis": ai_recommendation,
-        "summary": _build_summary(all_flags, overall_risk, attorney_recommended),
-    }
-
-
-def _scan_risk_patterns(text: str) -> list[dict[str, Any]]:
+def scan_risk_patterns(text: str) -> list[dict[str, Any]]:
     """Deterministic pattern-based risk scan."""
     flags = []
     text_lower = text.lower()
@@ -128,7 +83,7 @@ def _scan_risk_patterns(text: str) -> list[dict[str, Any]]:
     return flags
 
 
-def _build_summary(flags: list[dict[str, Any]], overall: str, attorney_needed: bool) -> str:
+def build_summary(flags: list[dict[str, Any]], overall: str, attorney_needed: bool) -> str:
     """Build a plain-English summary of the review."""
     red = [f for f in flags if f["severity"] == "RED"]
     yellow = [f for f in flags if f["severity"] == "YELLOW"]
@@ -167,57 +122,34 @@ def explain_clause(
     clause_text: str,
     user_is_artist: bool = True,
 ) -> dict[str, Any]:
-    """Explain a specific clause in plain English at a 12-year-old reading level.
+    """Explain a clause in plain English. A thin wrapper over the agent path (path.py)."""
+    from . import path as agent_path
 
-    Args:
-        clause_text: The clause text to explain
-        user_is_artist: Perspective for the explanation
-
-    Returns:
-        dict with explanation fields
-    """
-    system_prompt = compose_system_prompt(
-        mode="explain",
-        user_is_artist=user_is_artist,
+    result = agent_path.run(
+        agent_path.AgentRequest(mode="explain", clause_text=clause_text, user_is_artist=user_is_artist)
     )
+    return {
+        "clause": clause_text,
+        "explanation": result["output"],
+        "model_used": result["model_used"],
+        "next_action": result["next_action"],
+        "receipt": result["receipt"],
+    }
 
-    user_prompt = f"""Explain the following contract clause in plain English.
-    
-Explain it like you would to a smart 12-year-old. Use simple words and short sentences.
-If the clause is risky for the {'artist' if user_is_artist else 'user'}, say so. If it's
-standard and fair, say that too.
 
-Format your response as:
-
-1. **What it says** (the legal language, simplified)
-2. **What it means for you** (practical impact)
-3. **Should you worry?** (GREEN/YELLOW/RED with honest assessment)
-4. **What you can ask for** (if changes would help)
+def explain_user_prompt(clause_text: str, user_is_artist: bool = True) -> str:
+    """The task message for one explain run. The format lives in skills/clause-explainer."""
+    who = "artist" if user_is_artist else "user"
+    return f"""Explain this clause for the {who}, following the clause-explainer format.
 
 --- CLAUSE TEXT ---
 {clause_text}
 --- END CLAUSE TEXT ---"""
 
-    try:
-        explanation = call_llm(system_prompt, user_prompt, max_tokens=2000, temperature=0.5)
-        return {
-            "clause": clause_text,
-            "explanation": explanation,
-            "model_used": "ai",
-        }
-    except Exception as e:
-        # Fallback: pattern-based explanation
-        return {
-            "clause": clause_text,
-            "explanation": _fallback_explain(clause_text),
-            "model_used": "fallback",
-            "note": f"AI unavailable: {e}",
-        }
 
-
-def _fallback_explain(clause_text: str) -> str:
+def fallback_explain(clause_text: str) -> str:
     """Basic pattern-based clause explanation when AI is unavailable."""
-    flags = _scan_risk_patterns(clause_text)
+    flags = scan_risk_patterns(clause_text)
     is_risky = any(f["severity"] in ("RED", "YELLOW") for f in flags)
 
     lines = [
@@ -246,3 +178,8 @@ def _fallback_explain(clause_text: str) -> str:
     ])
 
     return "\n".join(lines)
+
+# Old private names, kept so nothing that imported them breaks.
+_scan_risk_patterns = scan_risk_patterns
+_build_summary = build_summary
+_fallback_explain = fallback_explain

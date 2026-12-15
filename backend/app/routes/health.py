@@ -17,8 +17,8 @@ def health():
 
     return {
         "status": "ok",
-        "service": "Rostr Contracts API",
-        "version": "1.0.0",
+        "service": "Artispreneur Contract Agent API",
+        "version": "3.0.0",
         "region": config.region,
         "database": "connected" if db_ok else "not configured",
     }

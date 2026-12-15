@@ -1,18 +1,14 @@
-"""Conversational agent — the main chat interface for the Artispreneur Contract Agent.
+"""Chat worker: the conversational reply, as one more delivery of the same agent.
 
-This handles free-form conversation and routes to the right mode (intake, draft, 
-review, explain, negotiate) based on what the user is asking.
+agent_chat() is a thin wrapper over the agent path (path.py) with deliver="chat",
+so chat thinks exactly like drafting and review: same soul, same skills, same gate.
 """
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
-from . import library_index
-from . import intake
 from . import safety as agent_safety
-from .llm import compose_system_prompt, call_llm, call_llm_chat
 
 
 def agent_chat(
@@ -21,121 +17,41 @@ def agent_chat(
     context: dict[str, Any] | None = None,
     user_is_artist: bool = True,
 ) -> dict[str, Any]:
-    """Main conversational entry point. Routes to the right mode based on message content.
+    """Main conversational entry point. Returns the same keys as before plus next_action and receipt."""
+    from . import path as agent_path
 
-    Args:
-        message: The user's current message
-        history: Previous conversation turns [{"role": "user"|"assistant", "content": "..."}]
-        context: Additional context (current template, fields, etc.)
-        user_is_artist: Whether the user is the artist
-
-    Returns:
-        dict with reply, mode, suggested_template, extracted_fields, contract_ready
-    """
-    history = history or []
-    context = context or {}
-
-    # Check for denied behaviors
-    denied = agent_safety.is_denied_request(message)
-    if denied:
-        return {
-            "reply": f"I can't help with that. The request appears to involve {denied}, which I'm not able to assist with. If you have a legitimate contract need, I'm happy to help with drafting, reviewing, or explaining music-business agreements.",
-            "mode": "blocked",
-            "suggested_template": None,
-            "extracted_fields": {},
-            "contract_ready": False,
-        }
-
-    # --- DETERMINISTIC: Classify the request ---
-    classification = intake.classify_request(message)
-    request_type = classification["request_type"]
-    matched_template = classification.get("matched_template")
-    confidence = classification.get("confidence", "missing")
-
-    # Extract basic deal terms deterministically
-    deal_terms = intake.extract_deal_terms(message)
-
-    # Build context for the AI
-    template_meta = library_index.get_template(matched_template) if matched_template else None
-    template_text = ""
-    questionnaire_text = ""
-
-    if template_meta:
-        template_text = library_index.load_template_text(matched_template) or ""
-        questionnaire_text = library_index.load_questionnaire(matched_template) or ""
-
-    # --- LATENT: Generate the conversational response ---
-    mode = _map_request_to_mode(request_type, context)
-    system_prompt = compose_system_prompt(
-        template_text=template_text,
-        template_metadata=template_meta,
-        questionnaire_text=questionnaire_text,
-        mode=mode,
-        user_is_artist=user_is_artist,
+    result = agent_path.run(
+        agent_path.AgentRequest(
+            message=message,
+            deliver="chat",
+            history=history or [],
+            context=context or {},
+            user_is_artist=user_is_artist,
+        )
     )
-
-    # Build the messages array for chat
-    messages = history.copy()
-    messages.append({"role": "user", "content": message})
-
-    # Add context as a system-level note
-    context_note = ""
-    if context:
-        context_note = f"\n\n[Context: The user is currently working with template '{context.get('template_slug', 'none')}', and has filled in these fields: {json.dumps(context.get('fields', {}), indent=2)}]"
-
-    if matched_template:
-        context_note += f"\n[Template matched: {matched_template} ({classification.get('template_name', '')}) — confidence: {confidence}]"
-
-    if deal_terms:
-        context_note += f"\n[Deterministically extracted: {json.dumps(deal_terms)}]"
-
-    user_prompt = f"{message}{context_note}"
-
-    try:
-        reply = call_llm(system_prompt, user_prompt, max_tokens=2000, temperature=0.7)
-    except Exception as e:
-        reply = _fallback_chat(message, classification, deal_terms)
-
-    # Determine if we're ready to generate a contract
+    terms = result["extracted_fields"]
     contract_ready = (
-        matched_template is not None
-        and confidence in ("keyword_match", "exact_match")
-        and request_type == "draft"
-        and len(deal_terms.get("parties_detected", [])) >= 2
+        result["template_slug"] is not None
+        and result["confidence"] in ("keyword_match", "exact_match")
+        and result["mode"] == "draft"
+        and len(terms.get("parties_detected", [])) >= 2
     )
-
     return {
-        "reply": reply,
-        "mode": mode,
-        "request_type": request_type,
-        "suggested_template": matched_template,
-        "template_name": classification.get("template_name"),
-        "confidence": confidence,
-        "extracted_fields": deal_terms,
+        "reply": result["output"],
+        "mode": result["mode"],
+        "request_type": result["request_type"],
+        "suggested_template": result["template_slug"],
+        "template_name": result["template_name"],
+        "confidence": result["confidence"],
+        "extracted_fields": terms,
         "contract_ready": contract_ready,
-        "adjacent_note": classification.get("adjacent_note"),
+        "adjacent_note": result["adjacent_note"],
+        "next_action": result["next_action"],
+        "receipt": result["receipt"],
     }
 
 
-def _map_request_to_mode(request_type: str, context: dict[str, Any]) -> str:
-    """Map the classified request type to an LLM mode."""
-    if context.get("review_active"):
-        return "review"
-    if context.get("explain_active"):
-        return "explain"
-    if context.get("negotiate_active"):
-        return "negotiate"
-    mapping = {
-        "draft": "draft",
-        "review": "review",
-        "explain": "explain",
-        "negotiate": "negotiate",
-        "informal": "draft",
-    }
-    return mapping.get(request_type, "draft")
-
-
-def _fallback_chat(
+def fallback_chat(
     message: str,
     classification: dict[str, Any],
     deal_terms: dict[str, Any],
@@ -182,3 +98,6 @@ def _fallback_chat(
     parts.append(f"\n\n_{agent_safety.ATTORNEY_REVIEW_NOTICE[:150]}..._")
 
     return "\n".join(parts)
+
+# Old private name, kept so nothing that imported it breaks.
+_fallback_chat = fallback_chat

@@ -10,6 +10,15 @@
 This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
 Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
 
+## The agent
+
+This app runs one AI agent, the **Artispreneur Contract Agent**, built the same
+way as Artie in artispreneur.com: a soul (`backend/app/agent/SOUL.md`), six
+skill checklists (`backend/app/agent/skills/`) and one path every request walks
+(`backend/app/agent/path.py`). Start with
+[`backend/app/agent/README.md`](backend/app/agent/README.md) for how it thinks,
+and [`AGENTS.md`](AGENTS.md) for the rules of working in this repo.
+
 ## Deployment
 
 Your project is live at:

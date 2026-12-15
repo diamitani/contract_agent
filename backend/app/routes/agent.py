@@ -1,7 +1,11 @@
-"""Unified agent routes — single entry point for all contract agent operations.
+"""Agent routes: one agent, reached through one path.
 
-Replaces the scattered /contracts and /chat endpoints with a consolidated API
-powered by the Artispreneur Music Contract Agent (deterministic + latent fusion).
+POST /agent/run is the single entry point: send a message (and optionally a
+mode, template, fields, contract text or clause) and the agent picks the mode,
+runs its skills, gates the result and returns a run receipt.
+
+/draft, /review, /explain and /chat are kept for the existing frontend. They
+walk the same path (app/agent/path.py) with the mode fixed.
 """
 
 from __future__ import annotations
@@ -42,7 +46,27 @@ class DraftRequest(BaseModel):
     user_is_artist: bool = True
 
 
-class DraftResponse(BaseModel):
+class RunRequest(BaseModel):
+    message: str = ""
+    mode: Optional[str] = None  # "draft" | "review" | "explain"; leave empty and the agent picks
+    deliver: str = "document"  # "document" or "chat"
+    template_slug: Optional[str] = None
+    fields: dict[str, Any] = {}
+    contract_text: Optional[str] = None
+    clause_text: Optional[str] = None
+    history: list[dict[str, str]] = []
+    context: Optional[dict[str, Any]] = None
+    user_is_artist: bool = True
+
+
+class _PathFields(BaseModel):
+    """Added by the agent path to every response. All optional, so old clients are unaffected."""
+    open_items: list[str] = []
+    next_action: Optional[str] = None
+    receipt: Optional[dict[str, Any]] = None
+
+
+class DraftResponse(_PathFields):
     content: str
     model_used: str
     template_name: str
@@ -55,7 +79,7 @@ class ReviewRequest(BaseModel):
     user_is_artist: bool = True
 
 
-class ReviewResponse(BaseModel):
+class ReviewResponse(_PathFields):
     risk_flags: list[dict[str, Any]]
     overall_risk: str
     red_count: int
@@ -71,7 +95,7 @@ class ExplainRequest(BaseModel):
     user_is_artist: bool = True
 
 
-class ExplainResponse(BaseModel):
+class ExplainResponse(_PathFields):
     clause: str
     explanation: str
     model_used: str
@@ -84,7 +108,7 @@ class ChatRequest(BaseModel):
     user_is_artist: bool = True
 
 
-class ChatResponse(BaseModel):
+class ChatResponse(_PathFields):
     reply: str
     mode: str
     request_type: str = "draft"
@@ -118,6 +142,46 @@ class DeliverablesResponse(BaseModel):
     negotiation_notes: str
     attorney_notice: str
     attorney_review_recommended: list[Any]
+
+
+# ─── The single entry point ──────────────────────────────────
+
+@router.post("/run")
+def run_agent(body: RunRequest, user: dict = Depends(get_current_user)):
+    """Walk the agent path: listen, plan, check, work, gate, deliver, remember."""
+    if not (body.message.strip() or (body.contract_text or "").strip() or (body.clause_text or "").strip() or body.template_slug):
+        raise HTTPException(status_code=400, detail="Send a message, a contract, a clause or a template")
+    if body.mode and body.mode not in agent.MODE_SKILLS:
+        raise HTTPException(status_code=400, detail=f"mode must be one of {sorted(agent.MODE_SKILLS)}")
+    if body.deliver not in ("document", "chat"):
+        raise HTTPException(status_code=400, detail="deliver must be 'document' or 'chat'")
+    return agent.run(
+        agent.AgentRequest(
+            message=body.message,
+            mode=body.mode,
+            deliver=body.deliver,
+            template_slug=body.template_slug,
+            fields=body.fields,
+            contract_text=body.contract_text,
+            clause_text=body.clause_text,
+            history=body.history,
+            context=body.context or {},
+            user_is_artist=body.user_is_artist,
+        )
+    )
+
+
+@router.get("/skills")
+def list_skills():
+    """The skills (checklists) the agent runs, and the order each mode runs them in."""
+    return {
+        "agent": agent.AGENT_NAME,
+        "skills": [
+            {"name": s.name, "description": s.description, "modes": s.modes}
+            for s in agent.load_skills().values()
+        ],
+        "modes": agent.MODE_SKILLS,
+    }
 
 
 # ─── Template Library ────────────────────────────────────────
@@ -194,6 +258,9 @@ def draft_contract(body: DraftRequest, user: dict = Depends(get_current_user)):
         template_name=result.get("template_name", template["title"]),
         template_slug=body.template_slug,
         deliverables=result.get("deliverables"),
+        open_items=result.get("open_items", []),
+        next_action=result.get("next_action"),
+        receipt=result.get("receipt"),
     )
 
 
@@ -296,7 +363,8 @@ def agent_health():
     """Agent health check — verifies library loaded and LLM reachable."""
     return {
         "status": "ok",
-        "agent": "Artispreneur Music Contract Agent",
+        "agent": agent.AGENT_NAME,
         "templates_loaded": agent.count_templates(),
+        "skills_loaded": len(agent.load_skills()),
         "llm_provider": __import__("os").getenv("AGENT_LLM_PROVIDER", "bedrock"),
     }

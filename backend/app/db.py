@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Sequence
 import psycopg2
 import psycopg2.pool
-from ..config import config
+from .config import config
 
 
 _pool: psycopg2.pool.ThreadedConnectionPool | None = None

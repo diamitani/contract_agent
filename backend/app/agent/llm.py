@@ -35,117 +35,65 @@ def compose_system_prompt(
     questionnaire_text: str = "",
     mode: str = "draft",
     user_is_artist: bool = True,
+    skills: list[Any] | None = None,
+    extra_context: str = "",
 ) -> str:
-    """Build the complete system prompt with all deterministic context layers.
+    """Build the one system prompt every model call uses.
 
-    This is the key fusion: the AI receives the agent's identity, the template,
-    the artist-protective defaults, and the safety rules all at once.
+    Layers, in order: the soul (SOUL.md), the skills this mode runs (their
+    SKILL.md checklists), the template and intake guide, who the user is, any
+    deterministic findings, then the attorney-review notice. There are no other
+    personas: drafting, review, explanation and chat all start from the soul.
     """
+    from . import skills as skill_registry
+
     metadata = template_metadata or {}
-    parts: list[str] = []
+    active = skills if skills is not None else skill_registry.skills_for(mode, metadata.get("slug"))
+    parts: list[str] = [agent_soul.AGENT_SOUL]
 
-    # Layer 1: Agent soul (identity, voice, responsibilities)
-    parts.append(agent_soul.AGENT_SOUL)
+    parts.append(
+        f"## This run\nMode: {mode}. Run these skills in order, as checklists: "
+        + " -> ".join(s.name for s in active)
+        + "."
+    )
+    for skill in active:
+        parts.append(f"## Skill: {skill.name}\n{skill.body}")
 
-    # Layer 2: Artist-protective defaults
-    parts.append(agent_soul.ARTIST_PROTECTIVE_DEFAULTS)
+    if metadata or template_text:
+        risk = "; ".join(
+            f"{r.get('severity', '').upper()}: {r.get('text', '')}" if isinstance(r, dict) else str(r)
+            for r in metadata.get("risk_flags", [])
+        )
+        parts.append(
+            "## Library template\n"
+            f"- Title: {metadata.get('title', 'Unknown')}\n"
+            f"- Category: {metadata.get('category', 'General')}\n"
+            f"- Parties: {', '.join(metadata.get('parties', []))}\n"
+            f"- Rights affected: {', '.join(metadata.get('rights_affected', []))}\n"
+            f"- Known risk flags: {risk or 'none listed'}\n\n"
+            f"### Source template\n{template_text}"
+        )
+    if questionnaire_text:
+        parts.append(f"## Intake guide for this template\n{questionnaire_text}")
 
-    # Layer 3: Mode-specific instructions
     if mode == "draft":
-        parts.append(f"""
-## Drafting Mode
+        parts.append(
+            "## Completeness checklist\n"
+            + "\n".join(f"- {item}" for item in agent_soul.COMPLETENESS_CHECKLIST)
+        )
 
-You are drafting a complete, artist-protective, commercially practical music-business agreement.
+    parts.append(
+        "## Who you are working for\n"
+        + (
+            "The user is the artist. Apply the artist-protective defaults."
+            if user_is_artist
+            else "The user is not the artist. Draft and review fairly for both sides and say that the artist-protective defaults are not applied."
+        )
+    )
+    if extra_context:
+        parts.append(f"## Deterministic findings (trust these)\n{extra_context}")
 
-### Source Template
-{template_text}
-
-### Template Metadata
-- Title: {metadata.get('title', 'Unknown')}
-- Category: {metadata.get('category', 'General')}
-- Parties: {', '.join(metadata.get('parties', []))}
-- Rights Affected: {', '.join(metadata.get('rights_affected', []))}
-- Risk Flags: {json.dumps(metadata.get('risk_flags', []))}
-
-### Questionnaire / Intake Guide
-{questionnaire_text}
-
-### Drafting Rules
-1. Use the source template above as your base. Preserve its legal structure.
-2. Integrate all user-provided facts naturally — don't paste them mechanically.
-3. Replace EVERY placeholder — [ARTIST NAME], [DATE], [STATE], etc. — with real values.
-4. Apply all artist-protective defaults listed above, unless the user has explicitly chosen otherwise.
-5. If the user is not the artist, say so and adjust defaults fairly.
-6. Produce a complete, internally consistent, commercially realistic agreement.
-7. Include the attorney-review notice at the end.
-
-### Completeness Checklist
-{chr(10).join(f"- {item}" for item in agent_soul.COMPLETENESS_CHECKLIST)}
-
-### User Position
-{"The user IS the artist. Apply all artist-protective defaults." if user_is_artist else "The user is NOT the artist. Draft fairly for both sides and note that you're not applying artist-protective defaults."}
-""")
-
-    elif mode == "review":
-        parts.append("""
-## Contract Review Mode
-
-You are reviewing a third-party contract on behalf of the user.
-Analyze every clause for risk and fairness.
-
-### Review Framework
-- GREEN: Standard, fair, or favorable — no changes needed.
-- YELLOW: Needs attention — could be improved, clarified, or negotiated.
-- RED: High risk — potentially harmful, one-sided, or missing key protections.
-
-For each flag, provide:
-1. What the clause says (in plain English)
-2. Why it's a concern
-3. What to ask for instead (specific replacement language)
-
-Focus especially on: ownership/rights, payment/royalties, exclusivity, term/termination, 
-indemnification, dispute resolution, and creative control.
-""")
-
-    elif mode == "explain":
-        parts.append("""
-## Clause Explanation Mode
-
-You are explaining a contract clause or section in plain English.
-Explain it at a 12-year-old reading level. Use simple words, short sentences, and 
-concrete examples. Never condescend. If the clause is genuinely risky, say so plainly.
-
-Format:
-1. **What it says** — the legal language, simplified
-2. **What it means for you** — practical impact
-3. **Should you worry?** — honest risk assessment (Green/Yellow/Red)
-4. **What you can ask for** — if changes would help
-""")
-
-    elif mode == "negotiate":
-        parts.append("""
-## Negotiation Mode
-
-You are helping the user prepare a counterproposal or negotiate terms.
-Identify the specific clause at issue, explain what's wrong with it in plain English,
-and draft replacement language that protects the user's interests while being 
-commercially reasonable — something the other side could actually accept.
-
-Be specific. Don't just say "ask for better terms" — write the exact replacement paragraph.
-""")
-
-    # Layer 4: Safety boundaries (always last)
-    parts.append(agent_safety.ATTORNEY_REVIEW_NOTICE)
-    parts.append("""
-## Hard Constraints
-- Never claim to be a lawyer or guarantee enforceability.
-- Never fabricate a source template or claim one exists when it doesn't.
-- Never leave a placeholder unfilled in a final deliverable.
-- Never help with fraud, impersonation, or deception.
-- Never present a clause as definitively illegal — describe practical risk instead.
-- Always include the attorney-review notice on finished contracts.
-""")
-
+    parts.append(f"## Attorney-review notice (use verbatim)\n{agent_safety.ATTORNEY_REVIEW_NOTICE}")
     return "\n\n".join(parts)
 
 
@@ -160,15 +108,20 @@ def call_llm(
     Order: Bedrock → DeepSeek → OpenRouter → Gemini
     """
     if not system_prompt:
-        system_prompt = "You are a helpful music contract assistant."
+        system_prompt = agent_soul.AGENT_SOUL
+
+    provider = os.getenv("AGENT_LLM_PROVIDER", LLM_PROVIDER).lower()
+    if provider == "none":
+        # Offline mode (tests, local runs without keys): callers use their deterministic fallback.
+        raise RuntimeError("AGENT_LLM_PROVIDER=none: model calls are switched off")
 
     # Try provider based on configuration
-    if LLM_PROVIDER == "bedrock":
+    if provider == "bedrock":
         result = _call_bedrock(system_prompt, user_prompt, max_tokens, temperature)
         if result:
             return result
 
-    if LLM_PROVIDER == "deepseek" or (LLM_PROVIDER == "bedrock" and DEEPSEEK_API_KEY):
+    if provider == "deepseek" or (provider == "bedrock" and DEEPSEEK_API_KEY):
         result = _call_deepseek(system_prompt, user_prompt, max_tokens, temperature)
         if result:
             return result

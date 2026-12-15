@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import boto3
 from botocore.exceptions import ClientError
-from .config import config
+from ..config import config
 
 
 _client: boto3.client | None = None
