@@ -160,18 +160,25 @@ export default function SignUpArsenalOnboardingPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-2xl rounded-lg border border-white/12 bg-[#0A0A0A] p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A227] font-semibold">
-                ArtispreneurContracts · Contract Arsenal Setup
-              </p>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
-                {user ? "Brand Your 30-Contract Arsenal" : "Create Your Contract Arsenal"}
-              </h1>
-              <p className="text-xs sm:text-sm text-white/55 mt-1">
-                {user
-                  ? "Every section is optional and skippable. Anything you fill in automatically populates your contract templates."
-                  : "Sign in with Google, then optionally add your legal info, rates, and terms so every contract auto-brands for you."}
-              </p>
+            <div className="flex items-start gap-3.5">
+              <img
+                src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                alt="Artispreneur"
+                className="h-11 w-11 object-contain shrink-0 mt-0.5"
+              />
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A227] font-semibold">
+                  ArtispreneurContracts · Contract Arsenal Setup
+                </p>
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+                  {user ? "Brand Your 30-Contract Arsenal" : "Create Your Contract Arsenal"}
+                </h1>
+                <p className="text-xs sm:text-sm text-white/55 mt-1">
+                  {user
+                    ? "Every section is optional and skippable. Anything you fill in automatically populates your contract templates."
+                    : "Sign in with Google, then optionally add your legal info, rates, and terms so every contract auto-brands for you."}
+                </p>
+              </div>
             </div>
             {user && (
               <button

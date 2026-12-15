@@ -68,9 +68,21 @@ export default function HomePage() {
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-20 md:pt-24 md:pb-28">
             <div className="max-w-3xl space-y-6">
-              <p className="text-xs uppercase tracking-[0.24em] text-[#C9A227] font-semibold">
-                ArtispreneurContracts · Powered by Artispreneur
-              </p>
+              <div className="flex items-center gap-3">
+                <img
+                  src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                  alt="Artispreneur Logo"
+                  className="h-11 w-11 object-contain shrink-0"
+                />
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-[#C9A227] font-semibold">
+                    ArtispreneurContracts
+                  </p>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-white/50">
+                    Powered by Artispreneur
+                  </p>
+                </div>
+              </div>
 
               <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-bold tracking-tight text-white leading-[1.06]">
                 Music Contracts Drafted, Reviewed, and Signed in Minutes.
@@ -323,13 +335,20 @@ export default function HomePage() {
       {/* Clean Minimal Footer */}
       <footer className="border-t border-white/[0.08] bg-[#050505]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div>
-            <p className="font-serif text-lg font-bold text-white">
-              Artispreneur<span className="text-[#C9A227]">Contracts</span>
-            </p>
-            <p className="text-xs text-white/45 mt-1">
-              Powered by Artispreneur · Music business legal templates & workflow tools (not a law firm).
-            </p>
+          <div className="flex items-center gap-3">
+            <img
+              src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+              alt="Artispreneur"
+              className="h-9 w-9 object-contain shrink-0"
+            />
+            <div>
+              <p className="font-serif text-lg font-bold text-white">
+                Artispreneur<span className="text-[#C9A227]">Contracts</span>
+              </p>
+              <p className="text-xs text-white/45 mt-0.5">
+                Powered by Artispreneur · Music business legal templates & workflow tools (not a law firm).
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-xs text-white/55">
             <Link href="/generate" className="hover:text-white transition-colors">

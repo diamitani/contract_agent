@@ -132,19 +132,26 @@ export default function PublicSigningPage() {
           <div className="space-y-8">
             {/* Top summary bar */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/10">
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] font-semibold">
-                  ArtispreneurContracts Electronic Execution
-                </p>
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
-                  {envelope.contractTitle}
-                </h1>
-                <p className="text-sm text-white/55 mt-1">
-                  Sent by <span className="text-white/85">{envelope.senderName}</span> ·{" "}
-                  <span className="font-mono text-xs text-white/45">
-                    SHA-256 {envelope.contentHash.slice(0, 16)}...
-                  </span>
-                </p>
+              <div className="flex items-start gap-3.5">
+                <img
+                  src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                  alt="Artispreneur"
+                  className="h-11 w-11 object-contain shrink-0 mt-0.5"
+                />
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] font-semibold">
+                    ArtispreneurContracts · Electronic Execution
+                  </p>
+                  <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+                    {envelope.contractTitle}
+                  </h1>
+                  <p className="text-sm text-white/55 mt-1">
+                    Sent by <span className="text-white/85">{envelope.senderName}</span> ·{" "}
+                    <span className="font-mono text-xs text-white/45">
+                      SHA-256 {envelope.contentHash.slice(0, 16)}...
+                    </span>
+                  </p>
+                </div>
               </div>
 
               <div className="flex items-center gap-3">

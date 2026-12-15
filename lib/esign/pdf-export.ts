@@ -71,15 +71,53 @@ export async function buildContractPdfBytes(options: {
     }
   }
 
+  let brandLogo: Awaited<ReturnType<typeof pdfDoc.embedPng>> | null = null
+  if (typeof fetch === "function") {
+    try {
+      const res = await fetch("/assets/aistudio/artispreneur-logo_810f79e5.png")
+      if (res.ok) {
+        const buf = await res.arrayBuffer()
+        brandLogo = await pdfDoc.embedPng(buf)
+      }
+    } catch {
+      brandLogo = null
+    }
+  }
+
   // Header brand stamp
-  page.drawText("ARTISPRENEURCONTRACTS  |  POWERED BY ARTISPRENEUR", {
-    x: margin,
-    y,
-    size: 8,
-    font: bold,
-    color: rgb(0.55, 0.43, 0.1),
-  })
-  y -= 20
+  if (brandLogo) {
+    const logoSize = 28
+    page.drawImage(brandLogo, {
+      x: margin,
+      y: y - logoSize + 10,
+      width: logoSize,
+      height: logoSize,
+    })
+    page.drawText("ARTISPRENEURCONTRACTS", {
+      x: margin + logoSize + 10,
+      y: y - 1,
+      size: 9.5,
+      font: bold,
+      color: rgb(0.08, 0.08, 0.08),
+    })
+    page.drawText("POWERED BY ARTISPRENEUR", {
+      x: margin + logoSize + 10,
+      y: y - 13,
+      size: 7.5,
+      font: bold,
+      color: rgb(0.55, 0.43, 0.1),
+    })
+    y -= logoSize + 12
+  } else {
+    page.drawText("ARTISPRENEURCONTRACTS  |  POWERED BY ARTISPRENEUR", {
+      x: margin,
+      y,
+      size: 8,
+      font: bold,
+      color: rgb(0.55, 0.43, 0.1),
+    })
+    y -= 20
+  }
 
   drawWrapped(options.title.toUpperCase(), 15, "bold", rgb(0.05, 0.05, 0.05))
   y -= 6
@@ -110,15 +148,40 @@ export async function buildContractPdfBytes(options: {
     page = pdfDoc.addPage([pageWidth, pageHeight])
     y = pageHeight - margin
 
-    page.drawText("CERTIFICATE OF ELECTRONIC EXECUTION", {
-      x: margin,
-      y,
-      size: 14,
-      font: bold,
-      color: rgb(0.05, 0.05, 0.05),
-    })
-    y -= 18
-    drawWrapped("ArtispreneurContracts (Powered by Artispreneur)", 9.5, "bold", rgb(0.55, 0.43, 0.1))
+    if (brandLogo) {
+      const certLogoSize = 30
+      page.drawImage(brandLogo, {
+        x: margin,
+        y: y - certLogoSize + 12,
+        width: certLogoSize,
+        height: certLogoSize,
+      })
+      page.drawText("CERTIFICATE OF ELECTRONIC EXECUTION", {
+        x: margin + certLogoSize + 10,
+        y: y,
+        size: 13.5,
+        font: bold,
+        color: rgb(0.05, 0.05, 0.05),
+      })
+      page.drawText("ARTISPRENEURCONTRACTS  |  POWERED BY ARTISPRENEUR", {
+        x: margin + certLogoSize + 10,
+        y: y - 14,
+        size: 8,
+        font: bold,
+        color: rgb(0.55, 0.43, 0.1),
+      })
+      y -= certLogoSize + 10
+    } else {
+      page.drawText("CERTIFICATE OF ELECTRONIC EXECUTION", {
+        x: margin,
+        y,
+        size: 14,
+        font: bold,
+        color: rgb(0.05, 0.05, 0.05),
+      })
+      y -= 18
+      drawWrapped("ArtispreneurContracts (Powered by Artispreneur)", 9.5, "bold", rgb(0.55, 0.43, 0.1))
+    }
     if (options.contentHash) {
       drawWrapped(`Document SHA-256 Fingerprint: ${options.contentHash}`, 8.5, "regular", rgb(0.35, 0.35, 0.35))
     }

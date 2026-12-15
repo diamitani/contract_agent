@@ -34,15 +34,15 @@ export function DashboardHeader() {
       <div className="container mx-auto px-4 py-3 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <Image
-            src="/images/artispreneur-20logo.png"
+            src="/assets/aistudio/artispreneur-logo_810f79e5.png"
             alt="Artispreneur Logo"
-            width={44}
-            height={44}
-            className="rounded-lg"
+            width={40}
+            height={40}
+            className="object-contain"
           />
           <div className="flex flex-col">
-            <span className="text-xl font-bold text-foreground">Artispreneur</span>
-            <span className="text-xs text-muted-foreground">Contract Generator</span>
+            <span className="text-lg font-serif font-bold text-foreground">ArtispreneurContracts</span>
+            <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Powered by Artispreneur</span>
           </div>
         </Link>
         <nav className="flex items-center gap-6">

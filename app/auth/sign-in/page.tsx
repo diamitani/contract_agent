@@ -51,6 +51,11 @@ function SignInForm() {
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md rounded-lg border border-white/12 bg-[#0A0A0A] p-8 space-y-7">
           <div className="space-y-2 text-center">
+            <img
+              src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+              alt="Artispreneur"
+              className="h-14 w-14 mx-auto object-contain mb-2"
+            />
             <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A227] font-semibold">
               ArtispreneurContracts · Powered by Artispreneur
             </p>

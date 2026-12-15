@@ -96,6 +96,11 @@ export default function PricingPage() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-16 md:py-24 space-y-20">
         {/* Hero */}
         <section className="max-w-3xl mx-auto text-center space-y-5">
+          <img
+            src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+            alt="Artispreneur"
+            className="h-12 w-12 mx-auto object-contain"
+          />
           <p className="text-xs uppercase tracking-[0.22em] text-[#C9A227] font-semibold">
             ArtispreneurContracts · Powered by Artispreneur
           </p>

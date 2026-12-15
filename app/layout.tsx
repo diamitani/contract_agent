@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   title: "ArtispreneurContracts — Powered by Artispreneur",
   description:
     "AI-powered music contract agent with 30 industry templates, contract risk review, cloud vault, and built-in e-signature sending — powered by Artispreneur.",
+  icons: {
+    icon: "/assets/aistudio/artispreneur-logo_810f79e5.png",
+    apple: "/assets/aistudio/artispreneur-logo_810f79e5.png",
+  },
   openGraph: {
     title: "ArtispreneurContracts — Powered by Artispreneur",
     description:

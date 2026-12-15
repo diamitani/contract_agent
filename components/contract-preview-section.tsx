@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, Download, ExternalLink, FileText, Loader2, ShieldAlert } from "lucide-react"
+import { ArrowRight, Download, ExternalLink, Loader2, ShieldAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { contractTemplates, getContractBySlug } from "@/lib/contracts"
 import { downloadContractPdf } from "@/lib/esign/pdf-export"
@@ -158,8 +158,12 @@ export function ContractPreviewSection() {
           {/* Right: Live Branded Document Sheet */}
           <div className="lg:col-span-8 rounded-lg border border-white/12 bg-[#0A0A0A] overflow-hidden flex flex-col">
             <div className="px-5 py-4 border-b border-white/10 bg-[#050505] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <FileText className="h-4 w-4 text-[#C9A227] shrink-0" />
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                  alt="Artispreneur"
+                  className="h-8 w-8 object-contain shrink-0"
+                />
                 <div className="min-w-0">
                   <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9A227] font-semibold">
                     ArtispreneurContracts · Live Document Sheet

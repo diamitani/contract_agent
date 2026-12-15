@@ -118,18 +118,33 @@ export function ContractBrandCover({ contract, index, compact = false }: Contrac
         }}
       />
 
+      {/* Subtle embossed Artispreneur crest watermark */}
+      <img
+        src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-4 -bottom-5 h-28 w-28 object-contain opacity-[0.09]"
+      />
+
       <div className="relative flex flex-col justify-between gap-4">
         {/* Top Brand Stamp & Doc ID */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 rounded-md border border-[#C9A227]/35 bg-black/50 flex items-center justify-center shrink-0">
-              <Icon className="h-4 w-4 text-[#C9A227]" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-9 w-9 rounded-md border border-[#C9A227]/35 bg-black/60 p-1 flex items-center justify-center shrink-0">
+              <img
+                src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                alt="Artispreneur"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/55 truncate">
                 Artispreneur<span className="text-[#C9A227]">Contracts</span>
               </p>
-              <p className="text-[11px] font-medium text-white/80 truncate">{contract.category}</p>
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate">
+                <Icon className="h-3 w-3 text-[#C9A227] shrink-0" />
+                <span className="truncate">{contract.category}</span>
+              </div>
             </div>
           </div>
 

@@ -40,12 +40,19 @@ export function Header() {
   return (
     <header className="border-b border-white/[0.08] bg-[#050505]/90 backdrop-blur-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Artispreneur Crest + Single-line Brand Wordmark */}
         <Link
           href="/"
-          className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#FAFAFA] whitespace-nowrap shrink-0"
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
         >
-          Artispreneur<span className="text-[#C9A227]">Contracts</span>
+          <img
+            src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+            alt="Artispreneur"
+            className="h-8 w-8 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#FAFAFA]">
+            Artispreneur<span className="text-[#C9A227]">Contracts</span>
+          </span>
         </Link>
 
         {/* Zone 2: 4 Clean Single-Line Nav Links */}
@@ -151,7 +158,12 @@ export function Header() {
               className="w-[280px] border-l border-white/10 bg-[#050505]"
             >
               <div className="flex flex-col h-full pt-4">
-                <div className="pb-5 border-b border-white/10">
+                <div className="pb-5 border-b border-white/10 flex items-center gap-2.5">
+                  <img
+                    src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                    alt="Artispreneur"
+                    className="h-7 w-7 object-contain shrink-0"
+                  />
                   <span className="font-serif text-lg font-bold text-white">
                     Artispreneur<span className="text-[#C9A227]">Contracts</span>
                   </span>
