@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { generateChat } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
 
 /**
  * AI-powered chat assistant for helping users fill out contract forms
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
       .map((f: any) => f.label)
       .join(", ") || ""
 
-    const systemPrompt = `You are an expert contract assistant helping a user fill out a ${contractName || contractType} contract.
+    const systemPrompt = agentPrompt(`Help the artist fill out a ${contractName || contractType} contract.
 
 CONTRACT DATA SO FAR:
 ${filledEntries || "(Nothing filled in yet)"}
@@ -41,7 +42,7 @@ Your job:
 - Explain legal terms in plain language
 - If a field is unclear, ask one focused clarifying question
 - Keep responses to 2-3 sentences unless more detail is genuinely needed
-- Do NOT give legal advice — recommend an attorney for legal questions`
+- Do NOT give legal advice — recommend an attorney for legal questions`)
 
     const messages = (history || []).map((msg: { role: string; content: string }) => ({
       role: msg.role as "user" | "assistant",

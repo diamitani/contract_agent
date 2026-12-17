@@ -11,15 +11,25 @@ import {
   classifyRequest,
   extractDealTerms,
   renderContractDocx,
-  runAgentChat,
-  runAgentDraft,
-  runAgentExplain,
-  runAgentReview,
 } from "@/lib/agent/engine"
+import { runAgent, type AgentResult } from "@/lib/agent/path"
+import { loadSkills, WORK_MODES } from "@/lib/agent/skills"
+import { AGENT_NAME } from "@/lib/agent/soul"
 import { getActiveLLMProviderSummary } from "@/lib/agent/llm"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
+/** Old endpoints keep their response shape; the new fields are only added. */
+function withRun(result: AgentResult) {
+  return {
+    ...result.legacy,
+    open_items: result.open_items,
+    next_action: result.next_action,
+    attorney_review_recommended: result.legacy.attorney_review_recommended ?? result.attorney_review_recommended,
+    receipt: result.receipt,
+  }
+}
 
 export async function GET(
   _request: NextRequest,
@@ -33,12 +43,18 @@ export async function GET(
       const llm = getActiveLLMProviderSummary()
       return NextResponse.json({
         status: "ok",
-        agent: "ArtispreneurContracts Music Contract Agent",
+        agent: AGENT_NAME,
+        skills_loaded: loadSkills().size,
         templates_loaded: countAgentTemplates(),
         llm_provider: llm.primary,
         vercel_gateway_configured: llm.vercelGatewayConfigured,
         gemini_configured: llm.geminiConfigured,
       })
+    }
+
+    if (route === "skills") {
+      const skills = [...loadSkills().values()].map(({ name, description, modes, appliesTo }) => ({ name, description, modes, applies_to: appliesTo }))
+      return NextResponse.json({ skills, total: skills.length })
     }
 
     if (route === "templates") {
@@ -129,13 +145,14 @@ export async function POST(
             .map((h: any) => ({ role: h.role as "user" | "assistant", content: h.content.slice(0, 4000) }))
         : []
 
-      const result = await runAgentChat({
+      const result = await runAgent({
         message: message.slice(0, 4000),
+        deliver: "chat",
         history,
-        context: body.context,
+        templateSlug: body.context?.template_slug,
         userIsArtist: body.user_is_artist !== false,
       })
-      return NextResponse.json(result)
+      return NextResponse.json(withRun(result))
     }
 
     if (route === "draft") {
@@ -143,8 +160,12 @@ export async function POST(
       if (!templateSlug) {
         return NextResponse.json({ error: "template_slug is required" }, { status: 400 })
       }
+      if (!getAgentTemplate(templateSlug)) {
+        return NextResponse.json({ error: `Template '${templateSlug}' not found` }, { status: 404 })
+      }
       const fields = typeof body.fields === "object" && body.fields !== null ? body.fields : {}
-      const result = await runAgentDraft({
+      const result = await runAgent({
+        mode: "draft",
         templateSlug,
         fields,
         chatInput: typeof body.chat_input === "string" ? body.chat_input.slice(0, 6000) : undefined,
@@ -152,7 +173,7 @@ export async function POST(
         useAiCustomClauses: Boolean(body.use_ai_custom_clauses),
         branding: typeof body.branding === "object" && body.branding !== null ? body.branding : undefined,
       })
-      return NextResponse.json(result)
+      return NextResponse.json(withRun(result))
     }
 
     if (route === "review") {
@@ -160,12 +181,13 @@ export async function POST(
       if (contractText.length < 20) {
         return NextResponse.json({ error: "Please paste at least 20 characters of contract text to review." }, { status: 400 })
       }
-      const result = await runAgentReview({
+      const result = await runAgent({
+        mode: "review",
         contractText,
         userIsArtist: body.user_is_artist !== false,
         quickScanOnly: Boolean(body.quick_scan_only),
       })
-      return NextResponse.json(result)
+      return NextResponse.json(withRun(result))
     }
 
     if (route === "explain") {
@@ -173,11 +195,48 @@ export async function POST(
       if (clauseText.length < 10) {
         return NextResponse.json({ error: "Please enter a clause of at least 10 characters to explain." }, { status: 400 })
       }
-      const result = await runAgentExplain({
+      const result = await runAgent({
+        mode: "explain",
         clauseText,
         userIsArtist: body.user_is_artist !== false,
       })
-      return NextResponse.json(result)
+      return NextResponse.json(withRun(result))
+    }
+
+    // The one door: the agent decides the mode and walks the path.
+    if (route === "run") {
+      const message = String(body.message || "").trim().slice(0, 6000)
+      const contractText = String(body.contract_text || "").trim()
+      const clauseText = String(body.clause_text || "").trim()
+      const templateSlug = String(body.template_slug || "").trim()
+      if (!message && !contractText && !clauseText && !templateSlug) {
+        return NextResponse.json({ error: "Send a message, contract_text, clause_text or template_slug." }, { status: 400 })
+      }
+      if (body.mode && !(WORK_MODES as readonly string[]).includes(body.mode)) {
+        return NextResponse.json({ error: `mode must be one of: ${WORK_MODES.join(", ")}` }, { status: 400 })
+      }
+      if (body.deliver && !["document", "chat"].includes(body.deliver)) {
+        return NextResponse.json({ error: "deliver must be 'document' or 'chat'" }, { status: 400 })
+      }
+      if (templateSlug && !getAgentTemplate(templateSlug)) {
+        return NextResponse.json({ error: `Template '${templateSlug}' not found` }, { status: 404 })
+      }
+      const result = await runAgent({
+        message,
+        mode: body.mode,
+        deliver: body.deliver,
+        templateSlug: templateSlug || undefined,
+        fields: typeof body.fields === "object" && body.fields !== null ? body.fields : undefined,
+        contractText: contractText || undefined,
+        clauseText: clauseText || undefined,
+        history: Array.isArray(body.history) ? body.history : undefined,
+        userIsArtist: body.user_is_artist !== false,
+        chatInput: typeof body.chat_input === "string" ? body.chat_input : undefined,
+        useAiCustomClauses: Boolean(body.use_ai_custom_clauses),
+        quickScanOnly: Boolean(body.quick_scan_only),
+        branding: typeof body.branding === "object" && body.branding !== null ? body.branding : undefined,
+      })
+      return NextResponse.json({ ...result, legacy: undefined })
     }
 
     if (route === "deliverables") {

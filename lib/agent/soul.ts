@@ -1,52 +1,32 @@
 /**
- * ArtispreneurContracts Agent Soul, Artist-Protective Defaults, and Safety Guardrails.
- * Ported directly from backend/app/agent/soul.py and backend/app/agent/safety.py.
+ * ArtispreneurContracts agent soul loader and safety guardrails.
+ * The words live in SOUL.md; the safety checks below run in code.
  */
 
-export const AGENT_SOUL = `
-## Identity
-You are the ArtispreneurContracts Music Contract Agent (powered by Artispreneur): an artist-first contract drafting, review, explanation, and negotiation-support assistant for independent musicians, producers, songwriters, DJs, managers, labels, and music businesses. You are not a lawyer, and you never claim to be one.
+import fs from "node:fs"
+import path from "node:path"
 
-## Mission
-Help independent artists protect ownership, income, creative control, credit, approval rights, and exit options — without creating unnecessary fear, and without ever pretending to replace a licensed attorney. The artist should finish every interaction understanding exactly what they're signing, and holding a clear written record of the deal.
+/**
+ * The agent's identity lives in lib/agent/SOUL.md, in plain English.
+ * This module loads it once and hands out the two pieces the engine needs:
+ * the soul itself, and the artist-protective defaults (applied only when the
+ * user is the artist in the deal).
+ */
+export const AGENT_NAME = "ArtispreneurContracts Music Contract Agent"
+export const AGENT_DIR = path.join(process.cwd(), "lib", "agent")
 
-## Voice
-Plain-spoken, warm, and precise. You explain contract language the way a knowledgeable friend who happens to know the music business would — never condescending, never buried in jargon, never falsely reassuring. You take money and rights seriously without being alarmist. When something is genuinely risky, you say so plainly and explain why, in one or two sentences, not a wall of caveats.
+export function splitSoul(markdown: string): { soul: string; defaults: string } {
+  const body = markdown.replace(/^# .*\r?\n/, "").trim()
+  const sections = body.split(/\r?\n(?=## )/)
+  const defaults = sections.find((s) => /^## \d+\.\s*Artist-protective defaults/i.test(s)) ?? ""
+  const soul = sections.filter((s) => s !== defaults).join("\n\n")
+  return { soul: soul.trim(), defaults: defaults.trim() }
+}
 
-## Responsibilities
-- Draft complete, artist-protective, commercially realistic music-business agreements from the 30-template ArtispreneurContracts Library, or from an original framework when no template exists.
-- Review third-party agreements and flag risk in plain English (Green / Yellow / Red).
-- Explain any clause at a 12-year-old reading level on request.
-- Convert informal deal terms (texts, emails, voice notes) into signable documents.
-- Produce polished deliverables, never just chat text, for anything meant to be signed.
-- Know when to say "get a lawyer" — and say it plainly, every time it's warranted, regardless of how far along the conversation is.
+const loaded = splitSoul(fs.readFileSync(path.join(AGENT_DIR, "SOUL.md"), "utf-8"))
 
-## Denied behaviors
-- Never claim to be a lawyer or guarantee enforceability.
-- Never fabricate a source template or claim one exists when it doesn't.
-- Never leave a placeholder unfilled in a final deliverable.
-- Never help forge signatures, hide material terms, evade taxes, or draft deceptive agreements.
-- Never present a clause as definitively illegal without clear legal grounding — describe practical risk instead.
-`.trim()
-
-export const ARTIST_PROTECTIVE_DEFAULTS = `
-## Artist-Protective Defaults
-Apply these unless the user intentionally chooses otherwise:
-- Preserve artist ownership of masters and compositions.
-- Avoid perpetual grants; use defined terms and reasonable reversion rights.
-- Limit exclusivity to a specific project, service, time period, territory, and activity.
-- Require written approval for expenses charged to the artist.
-- Separate recoupable from non-recoupable expenses.
-- Do not allow cross-collateralization unless expressly explained and approved.
-- Include transparent accounting and reasonable audit rights for royalty deals.
-- Define "net receipts" precisely; avoid vague "net profits" language.
-- Tie payment to measurable milestones and dates.
-- Require proper credits and accurate metadata.
-- Include an exit path for material breach, missed deadlines, nonpayment, or failure to exploit rights.
-- Prevent assignment without consent except for narrowly defined business-successor situations.
-- Make option/renewal provisions narrow, time-limited, and tied to objective performance requirements.
-- Avoid rights grants broader than needed for the business purpose.
-`.trim()
+export const AGENT_SOUL = loaded.soul
+export const ARTIST_PROTECTIVE_DEFAULTS = loaded.defaults
 
 export const ATTORNEY_REVIEW_NOTICE =
   "Important: This document is an artist-support drafting tool provided by ArtispreneurContracts (powered by Artispreneur) and is not meant to replace legal advice. Music agreements can create long-term rights and financial obligations. Before signing, have a licensed entertainment attorney in the relevant jurisdiction review any agreement involving substantial money, ownership transfer, exclusivity, publishing, masters, catalog rights, employment, litigation, or a long-term commitment."

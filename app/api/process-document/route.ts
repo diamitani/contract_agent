@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server"
 import { generateWithFallback } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
 import JSZip from "jszip"
 
 const DOCUMENT_ASSISTANT_ID = "asst_z9YqJ8Vb8zaRuv6PXVoiU3UB"
@@ -155,7 +156,7 @@ export async function POST(request: NextRequest) {
     // Use AI to format the extracted text nicely
     try {
       const result = await generateWithFallback({
-        systemPrompt: `You are a document formatter. Your job is to take extracted raw text from a document and format it cleanly with proper structure.
+        systemPrompt: agentPrompt(`Format raw text extracted from an uploaded document cleanly, with proper structure.
 
 Rules:
 - Use ## for main section headings
@@ -165,7 +166,7 @@ Rules:
 - Fix obvious OCR/extraction errors if you notice them
 - Preserve all names, dates, numbers, and legal language exactly
 - Add paragraph breaks where appropriate
-- Do NOT add any commentary or analysis`,
+- Do NOT add any commentary or analysis`),
         userPrompt: `Format this extracted document text:\n\n${rawText.slice(0, 15000)}`,
         maxOutputTokens: 4000,
         temperature: 0.1,

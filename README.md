@@ -10,6 +10,20 @@
 This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
 Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
 
+## The agent
+
+This app runs one AI agent, the **ArtispreneurContracts Music Contract Agent**,
+built the same way as Artie in artispreneur.com: a soul
+(`lib/agent/SOUL.md`), six skill checklists (`lib/agent/skills/`) and one path
+every request walks (`lib/agent/path.ts`). It runs inside the Next.js app on
+Vercel, using the Vercel AI Gateway. There is no separate backend.
+Start with [`lib/agent/README.md`](lib/agent/README.md) for how it thinks, and
+[`AGENTS.md`](AGENTS.md) for the rules of working in this repo.
+
+```bash
+npm ci && npm test && npx tsc --noEmit
+```
+
 ## Deployment
 
 Your project is live at:

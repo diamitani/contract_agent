@@ -4,6 +4,7 @@ import { generateText } from "ai"
 import JSZip from "jszip"
 import { getCurrentUser } from "@/lib/auth/current-user"
 import { getUploadedFileById, getUserProfile, updateUploadedFile } from "@/lib/cosmos/store"
+import { agentPrompt } from "@/lib/agent/identity"
 
 const getGeminiClient = () => {
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY
@@ -134,7 +135,7 @@ export async function POST(request: NextRequest) {
 
     const gemini = getGeminiClient()
 
-    const analysisPrompt = `You are a contract analysis expert. Analyze the following contract document and provide a comprehensive overview.
+    const analysisPrompt = `Analyze the following contract document and provide a comprehensive overview.
 
 CONTRACT TEXT:
 ${extractedText.slice(0, 12000)}
@@ -183,6 +184,7 @@ IMPORTANT:
     try {
         const result = await generateText({
           model: gemini("gemini-1.5-flash"),
+          system: agentPrompt("Analyze an uploaded contract. Respond with the JSON object only."),
           prompt: analysisPrompt,
           // @ts-ignore
           maxTokens: 3000,
@@ -213,6 +215,7 @@ IMPORTANT:
       try {
         const result = await generateText({
           model: gemini("gemini-1.5-flash"),
+          system: agentPrompt("Analyze an uploaded contract. Respond with the JSON object only."),
           prompt: analysisPrompt,
         // @ts-ignore
         maxTokens: 3000,

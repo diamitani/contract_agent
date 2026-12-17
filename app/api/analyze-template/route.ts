@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { generateWithFallback } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
       ? fields.map((f: { label: string; description?: string }) => `- ${f.label}${f.description ? `: ${f.description}` : ""}`).join("\n")
       : ""
 
-    const prompt = `You are an expert contract attorney and legal analyst. Analyze the following contract type and provide a comprehensive educational breakdown.
+    const prompt = `Give an educational breakdown of the following contract type, for an artist deciding whether they need it.
 
 Contract Name: ${contractName}
 Contract Type: ${contractType}
@@ -35,7 +36,7 @@ Respond with a JSON object in this exact structure:
 Include 5-7 sections that are most relevant to a ${contractType}. Be specific to the music/entertainment industry context. Respond with ONLY the JSON object — no markdown, no code blocks, no extra text.`
 
     const { text, model } = await generateWithFallback({
-      systemPrompt: "You are a legal contract expert. Always respond with valid JSON only.",
+      systemPrompt: agentPrompt("Explain a contract type for the template library. Respond with valid JSON only."),
       userPrompt: prompt,
       maxOutputTokens: 1500,
       temperature: 0.3,

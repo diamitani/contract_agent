@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { generateChat } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
 import { getCurrentUser } from "@/lib/auth/current-user"
 import { getUserProfile } from "@/lib/cosmos/store"
 
@@ -40,7 +41,7 @@ CONTRACT ANALYSIS SUMMARY:
 `
       : ""
 
-    const systemPrompt = `You are an expert contract assistant helping users understand their legal documents. You have access to a contract document and its analysis.
+    const systemPrompt = agentPrompt(`Answer the artist's questions about a contract they uploaded. You have the document and its analysis below.
 
 When answering:
 - Be specific and reference actual content from the contract
@@ -54,7 +55,7 @@ CONTRACT CONTENT:
 ${context?.slice(0, 10000) || "No contract content available."}
 ${analysisContext}
 
-Provide helpful, accurate, and clear answers about this contract.`
+Provide helpful, accurate, and clear answers about this contract.`)
 
     const messages = (history || []).map((msg: { role: string; content: string }) => ({
       role: msg.role as "user" | "assistant",

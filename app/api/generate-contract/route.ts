@@ -1,49 +1,36 @@
 /**
- * Contract generation API — powered by the Artispreneur Music Contract Agent.
+ * Contract generation API, powered by the one Music Contract Agent (lib/agent).
  *
- * Tries the backend agent first (deterministic template library + AI fusion).
- * Falls back to direct LLM calls if the backend is unavailable.
- * Returns SSE stream for real-time UI updates.
+ * Phase 1 runs the agent's path in-process (template library + safety gate, AI gateway for custom clauses).
+ * Phase 2, only if the agent has no template for this contract type, asks a model directly
+ * using the same agent identity.
+ * Returns an SSE stream for real-time UI updates.
  */
 import type { NextRequest } from "next/server"
 import { callDeepSeekDirect, callOpenRouterDirect, callGeminiDirect } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
+import { runAgent } from "@/lib/agent/path"
 
-const BACKEND_AGENT_URL = process.env.BACKEND_AGENT_URL || "http://localhost:8000"
 const encoder = new TextEncoder()
 
 function streamChunk(controller: ReadableStreamDefaultController, type: string, data: Record<string, unknown>) {
   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, ...data })}\n\n`))
 }
 
-async function tryBackendAgent(contractSlug: string, contractName: string, fields: Record<string, string>, chatInput?: string) {
+async function tryAgent(contractSlug: string, fields: Record<string, string>, chatInput?: string) {
   try {
-    const response = await fetch(`${BACKEND_AGENT_URL}/agent/draft`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.BACKEND_AGENT_TOKEN || ""}`,
-      },
-      body: JSON.stringify({
-        template_slug: contractSlug,
-        fields,
-        chat_input: chatInput || "",
-        user_is_artist: true,
-      }),
+    const result = await runAgent({
+      mode: "draft",
+      templateSlug: contractSlug,
+      fields: fields || {},
+      chatInput: chatInput || undefined,
+      userIsArtist: true,
     })
-
-    if (!response.ok) {
-      console.log("[gen] Backend agent returned", response.status)
-      return null
-    }
-
-    const data = await response.json()
-    return {
-      content: data.content,
-      model: `agent-${data.model_used}`,
-      deliverables: data.deliverables,
-    }
+    const content = typeof result.legacy.content === "string" ? result.legacy.content : ""
+    if (!content) return null
+    return { content, model: `agent-${result.model_used}`, deliverables: result.deliverables, open_items: result.open_items }
   } catch (e) {
-    console.log("[gen] Backend agent unavailable, falling back to direct LLM:", e)
+    console.log("[gen] Agent could not draft, falling back to direct LLM:", e)
     return null
   }
 }
@@ -57,8 +44,8 @@ export async function POST(request: NextRequest) {
 
     const stream = new ReadableStream({
       async start(controller) {
-        // Phase 1: Try backend agent first
-        const agentResult = await tryBackendAgent(contract_type, contract_name, fields, chat_input)
+        // Phase 1: the agent's own path
+        const agentResult = await tryAgent(contract_type, fields, chat_input)
 
         if (agentResult && agentResult.content) {
           // Stream agent result
@@ -74,6 +61,7 @@ export async function POST(request: NextRequest) {
             fields,
             model: agentResult.model || "agent",
             deliverables: agentResult.deliverables,
+            open_items: agentResult.open_items,
           })
           controller.close()
           return
@@ -81,24 +69,6 @@ export async function POST(request: NextRequest) {
 
         // Phase 2: Fallback — direct LLM calls with agent soul injected
         console.log("[gen] Falling back to direct LLM calls (with agent soul)")
-
-        const ARTIST_PROTECTIVE_DEFAULTS = `
-## Artist-Protective Defaults — Apply these in the contract:
-- Preserve artist ownership of masters and compositions.
-- Avoid perpetual grants; use defined terms and reasonable reversion rights.
-- Limit exclusivity to a specific project, service, time period, territory, and activity.
-- Require written approval for expenses charged to the artist.
-- Separate recoupable from non-recoupable expenses.
-- Do not use cross-collateralization unless expressly explained.
-- Include transparent accounting and reasonable audit rights for royalty deals.
-- Define "net receipts" precisely; avoid vague "net profits" language.
-- Tie payment to measurable milestones and dates.
-- Require proper credits and accurate metadata.
-- Include an exit path for material breach, missed deadlines, nonpayment, or failure to exploit rights.
-- Prevent assignment without consent except for business-successor situations.
-- Make option/renewal provisions narrow, time-limited, and tied to objective performance.
-- Avoid rights grants broader than needed for the business purpose.
-`.trim()
 
         const COMPLETENESS_CHECKLIST = [
           "Title and effective date",
@@ -123,21 +93,18 @@ export async function POST(request: NextRequest) {
           "Exhibits/schedules for project-specific details",
         ].join("\n")
 
-        const SYSTEM_INSTRUCTIONS = `You are the Artispreneur Music Contract Agent: an artist-first contract drafting assistant for independent musicians, producers, songwriters, DJs, managers, labels, and music businesses. You are not a lawyer and never claim to be one. Your voice is plain-spoken, warm, and precise. You take money and rights seriously without being alarmist.
-
-${ARTIST_PROTECTIVE_DEFAULTS}
-
-Generate COMPLETE, FULL-LENGTH legal contracts ready for execution. Include ALL sections from the checklist below. Use proper legal language. Fill in ALL provided information. Use reasonable defaults (not [BLANK]) for missing info. Make the contract at least 3-5 pages. Do NOT abbreviate.
+        // Same agent (lib/agent/SOUL.md), via lib/agent/identity.ts.
+        const SYSTEM_INSTRUCTIONS = agentPrompt(`Draft a complete, full-length music-business agreement from the artist's facts. Include every section from the checklist that the deal needs, in proper contract language, fully written out. Any fact not provided is written [TO CONFIRM: what is missing], never guessed.
 
 ## Required Sections Checklist:
 ${COMPLETENESS_CHECKLIST}
 
-## Post-Generation Requirements:
-- Append this notice at the end: "DISCLAIMER: This contract was generated by the Artispreneur Contract Agent. It is not legal advice. You should have an attorney review this document before signing."
-- Generate a Deal Summary (2-3 sentences summarizing the key terms)
-- Generate a Plain English Guide (explain each section in plain language)
-- Generate Negotiation Notes (what terms favor which party and what to negotiate)
-- List Assumptions Made during drafting`
+## After the contract:
+- Deal Summary (2-3 sentences of the key terms)
+- Open Items: every [TO CONFIRM] in the draft
+- Plain English Guide (each section in plain language)
+- Negotiation Notes (which terms favor which party, and what to ask for)
+- End with: "This contract was generated by the Artispreneur Contract Agent. It is not legal advice. Have an entertainment attorney review it before signing."`)
 
         const prompt = `Draft a complete ${contract_name} with these details:\n\n${JSON.stringify(fields, null, 2)}\n\nGenerate the ENTIRE contract fully written out with ALL required sections. Include deal summary, plain English guide, negotiation notes, and assumptions at the end as structured output.`
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { generateWithFallback } from "@/lib/ai"
+import { agentPrompt } from "@/lib/agent/identity"
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,14 +11,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No field information provided" }, { status: 400 })
     }
 
-    const systemPrompt = `You are a helpful legal assistant explaining contract form fields in simple, easy-to-understand language.
+    const systemPrompt = agentPrompt(`Explain one contract form field the artist is filling in.
 
-Your explanations should:
+Your explanation should:
 - Be concise (2-3 sentences maximum)
 - Use plain language, not legal jargon
 - Explain WHY this information is important
 - Give a practical example when helpful
-- Be encouraging and helpful in tone`
+- Be encouraging and helpful in tone`)
 
     const userPrompt = `Explain this contract field in simple terms:
 

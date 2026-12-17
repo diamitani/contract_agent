@@ -15,6 +15,7 @@ import {
   type AgentTemplateRecord,
 } from "./library"
 import { callAgentLLM, type AgentChatMessage } from "./llm"
+import { skillsFor } from "./skills"
 
 const INTENT_PATTERNS: Array<{ keywords: string[]; type: string }> = [
   { keywords: ["draft", "create", "write", "generate", "make a contract", "new agreement", "need a contract", "need an"], type: "draft" },
@@ -320,16 +321,14 @@ export function renderDeterministicTemplateDraft(options: {
       month: "long",
       day: "numeric",
     })
-  const stateVal = pickField(fields, ["state", "governing", "jurisdiction", "law"]) || "California"
+  const stateVal = pickField(fields, ["state", "governing", "jurisdiction", "law"]) || "[TO CONFIRM: governing state]"
   const partyOne =
     pickField(fields, ["artist", "writer", "band", "creator", "party_1", "licensor", "talent", "client", "producer"]) ||
     branding?.brandName ||
-    template.parties[0] ||
-    "First Party"
+    `[TO CONFIRM: ${template.parties[0] || "first party"} legal name]`
   const partyTwo =
     pickField(fields, ["label", "manager", "venue", "operator", "company", "brand", "party_2", "licensee", "promoter", "counterparty", "agency"]) ||
-    template.parties[1] ||
-    "Second Party"
+    `[TO CONFIRM: ${template.parties[1] || "second party"} legal name]`
   const feeVal = pickField(fields, ["fee", "amount", "payment", "compensation", "advance", "budget", "price", "rate"])
   const venueVal = pickField(fields, ["venue", "location", "address", "studio"])
   const titleVal = pickField(fields, ["song", "track", "composition", "project", "album", "beat", "work", "title"])
@@ -388,7 +387,7 @@ export function renderDeterministicTemplateDraft(options: {
     "",
     `- **Primary Party (${template.parties[0] || "Party A"})**: ${partyOne}`,
     `- **Counterparty (${template.parties[1] || "Party B"})**: ${partyTwo}`,
-    `- **Governing Law**: State of ${stateVal}`,
+    `- **Governing Law**: ${stateVal.startsWith("[") ? stateVal : `State of ${stateVal}`}`,
     ...filledEntries.map(([k, v]) => `- **${formatFieldLabel(k)}**: ${String(v).trim()}`),
     "",
     "---",
@@ -436,11 +435,20 @@ function composeSystemPrompt(options: {
   templateText?: string | null
   questionnaireText?: string | null
   userIsArtist?: boolean
+  /** What the code already established (split math, risk scan). The model must trust it. */
+  findings?: string
 }): string {
   const parts = [AGENT_SOUL]
   if (options.userIsArtist !== false) {
     parts.push(ARTIST_PROTECTIVE_DEFAULTS)
   }
+
+  // The skills this run follows, in order (SOUL.md section 9).
+  const skills = skillsFor(options.mode, options.template?.slug)
+  parts.push(
+    `## This run\nMode: ${options.mode}. Run these skills in order, as checklists: ${skills.map((s) => s.name).join(" -> ")}.`,
+    ...skills.map((s) => `## Skill: ${s.name}\n${s.body}`),
+  )
 
   if (options.template) {
     parts.push(
@@ -450,6 +458,10 @@ function composeSystemPrompt(options: {
 
   if (options.questionnaireText && (options.mode === "chat" || options.mode === "draft")) {
     parts.push(`## Intake Questionnaire\n${options.questionnaireText.slice(0, 2500)}`)
+  }
+
+  if (options.findings?.trim()) {
+    parts.push(`## Findings from code (trust these)\n${options.findings.trim()}`)
   }
 
   return parts.join("\n\n")
@@ -482,12 +494,15 @@ export function buildAllDeliverables(options: {
     "3. Send for e-signature directly from the workspace or share with an entertainment attorney first.",
   ].join("\n")
 
-  const assumptions = emptyKeys.length
+  const assumptions: string[] = emptyKeys.length
     ? [
-        ...emptyKeys.slice(0, 6).map((k) => `${k.replace(/_/g, " ")} was left blank — filled using artist-protective default language.`),
+        ...emptyKeys.slice(0, 6).map((k) => `${k.replace(/_/g, " ")} was not provided: it is marked [TO CONFIRM] or left to the standard terms.`),
         "Artist retains underlying ownership unless explicitly granted otherwise.",
       ]
     : ["All provided form fields were incorporated directly into the contract."]
+  if (!pickField(options.fields, ["date", "effective"])) {
+    assumptions.unshift("No effective date was given, so the draft is dated today. Change it to the date both sides sign.")
+  }
 
   const plainEnglishGuide = [
     `# Plain-English Guide — ${options.templateName}`,
@@ -539,6 +554,7 @@ export async function runAgentChat(options: {
   history?: AgentChatMessage[]
   context?: { template_slug?: string }
   userIsArtist?: boolean
+  findings?: string
 }) {
   const denied = isDeniedRequest(options.message)
   if (denied) {
@@ -620,6 +636,7 @@ export async function runAgentChat(options: {
     template,
     questionnaireText: questionnaire,
     userIsArtist: options.userIsArtist,
+    findings: options.findings,
   })
 
   const catalogNames = getAllAgentTemplates()
@@ -676,6 +693,7 @@ export async function runAgentDraft(options: {
   userIsArtist?: boolean
   useAiCustomClauses?: boolean
   branding?: ContractBranding
+  findings?: string
 }) {
   const template = getAgentTemplate(options.templateSlug)
   if (!template) {
@@ -700,6 +718,7 @@ export async function runAgentDraft(options: {
       template,
       questionnaireText,
       userIsArtist: options.userIsArtist,
+      findings: options.findings,
     })
 
     const userPrompt = [
@@ -753,6 +772,7 @@ export async function runAgentReview(options: {
   contractText: string
   userIsArtist?: boolean
   quickScanOnly?: boolean
+  findings?: string
 }) {
   const lower = options.contractText.toLowerCase()
   const deterministicFlags = RISK_PATTERNS.filter((p) => lower.includes(p.pattern)).map((p) => ({
@@ -803,6 +823,7 @@ export async function runAgentReview(options: {
   const systemPrompt = composeSystemPrompt({
     mode: "review",
     userIsArtist: options.userIsArtist,
+    findings: options.findings,
   })
 
   const userPrompt = `Review the following music industry contract on behalf of the ${
@@ -839,6 +860,7 @@ ${options.contractText.slice(0, 12000)}
 export async function runAgentExplain(options: {
   clauseText: string
   userIsArtist?: boolean
+  findings?: string
 }) {
   const normalized = options.clauseText.trim().toLowerCase()
 
@@ -869,6 +891,7 @@ export async function runAgentExplain(options: {
   const systemPrompt = composeSystemPrompt({
     mode: "explain",
     userIsArtist: options.userIsArtist,
+    findings: options.findings,
   })
 
   const userPrompt = `Explain this contract clause in plain English so a smart 12-year-old could understand it:

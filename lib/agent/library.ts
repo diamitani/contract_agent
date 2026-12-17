@@ -105,7 +105,7 @@ export const ADJACENT_TEMPLATES: Record<string, string | null> = {
   "artist name, likeness, and publicity release": "talent-likeness-release-form",
 }
 
-const AGENT_ROOT = path.resolve(process.cwd(), "backend", "app", "agent")
+const AGENT_ROOT = path.resolve(process.cwd(), "lib", "agent", "library-data")
 const YAML_DIR = path.resolve(AGENT_ROOT, "contracts")
 const TEMPLATES_DIR = path.resolve(AGENT_ROOT, "templates")
 const QUESTIONNAIRES_DIR = path.resolve(AGENT_ROOT, "questionnaires")
