@@ -11,11 +11,11 @@ export default function SignUpSuccessPage() {
         <div className="flex flex-col items-center mb-8">
           <Link href="/" className="flex items-center gap-3 mb-4">
             <Image
-              src="/images/artispreneur-20logo.png"
+              src="/assets/aistudio/artispreneur-logo_810f79e5.png"
               alt="Artispreneur Logo"
               width={56}
               height={56}
-              className="rounded-lg"
+              className="object-contain"
             />
           </Link>
         </div>

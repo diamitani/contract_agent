@@ -12,12 +12,17 @@ Any changes you make to your deployed app will be automatically pushed to this r
 
 ## The agent
 
-This app runs one AI agent, the **Artispreneur Contract Agent**, built the same
-way as Artie in artispreneur.com: a soul (`backend/app/agent/SOUL.md`), six
-skill checklists (`backend/app/agent/skills/`) and one path every request walks
-(`backend/app/agent/path.py`). Start with
-[`backend/app/agent/README.md`](backend/app/agent/README.md) for how it thinks,
-and [`AGENTS.md`](AGENTS.md) for the rules of working in this repo.
+This app runs one AI agent, the **ArtispreneurContracts Music Contract Agent**,
+built the same way as Artie in artispreneur.com: a soul
+(`lib/agent/SOUL.md`), six skill checklists (`lib/agent/skills/`) and one path
+every request walks (`lib/agent/path.ts`). It runs inside the Next.js app on
+Vercel, using the Vercel AI Gateway. There is no separate backend.
+Start with [`lib/agent/README.md`](lib/agent/README.md) for how it thinks, and
+[`AGENTS.md`](AGENTS.md) for the rules of working in this repo.
+
+```bash
+npm ci && npm test && npx tsc --noEmit
+```
 
 ## Deployment
 

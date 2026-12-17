@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated artist or music professional profile stored in Firestore",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "stageName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "artistType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "genre": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "careerStage": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "contractDefaults": {
+          "type": "object",
+          "description": "User-supplied legal identity, address, contact info, default pricing, and standard terms used to auto-brand all 30 contract templates"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "SavedContract": {
+      "title": "SavedContract",
+      "description": "AI-drafted or customized music contract saved in a user's cloud vault",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "templateSlug": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150000
+        },
+        "fields": {
+          "type": "object"
+        },
+        "deliverables": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "finalized", "sent", "signed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "templateSlug", "title", "category", "content", "status", "createdAt", "updatedAt"]
+    },
+    "SignatureRequest": {
+      "title": "SignatureRequest",
+      "description": "E-signature envelope supporting built-in signing links plus OpenSign/Documenso hooks",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "contractId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contractTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "contractContent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150000
+        },
+        "contentHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "senderEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["native", "opensign", "documenso"]
+        },
+        "externalDocumentId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "externalSignUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "signers": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "partially_signed", "completed"]
+        },
+        "auditLog": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "token",
+        "ownerUid",
+        "contractTitle",
+        "contractContent",
+        "contentHash",
+        "senderName",
+        "provider",
+        "signers",
+        "status",
+        "auditLog",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated strictly to owner"
+    },
+    "/contracts/{contractId}": {
+      "schema": { "$ref": "#/entities/SavedContract" },
+      "description": "Owner-scoped saved music industry contracts"
+    },
+    "/signatureRequests/{token}": {
+      "schema": { "$ref": "#/entities/SignatureRequest" },
+      "description": "Token-indexed e-signature envelopes for multi-party signing and audit trail"
+    }
+  }
+}

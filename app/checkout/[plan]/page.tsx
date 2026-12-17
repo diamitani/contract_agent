@@ -2,107 +2,66 @@
 
 import { useEffect, useState, useCallback } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
+import Link from "next/link"
 import { loadStripe } from "@stripe/stripe-js"
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js"
+import { ArrowLeft, Check, Loader2, ShieldCheck, Sparkles } from "lucide-react"
 import { Header } from "@/components/header"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Loader2, Shield, Check, ArrowLeft, Tag, CheckCircle, XCircle } from "lucide-react"
-import Link from "next/link"
-import { useAuthUser } from "@/hooks/use-auth-user"
+import { useFirebase } from "@/lib/firebase/provider"
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ""
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null
 
 const PLAN_DETAILS = {
   per_contract: {
     name: "Single Contract",
-    price: "$19.99",
-    description: "One AI-generated contract",
-    features: ["1 AI-generated contract", "PDF download", "Customizable terms", "Professional formatting"],
+    price: "$9.99",
+    cadence: "one-time",
+    description: "One customized music contract from the 30-template library",
+    features: [
+      "1 complete customized contract",
+      "Formal PDF & editable DOCX download",
+      "Built-in electronic signing + SHA-256 certificate",
+      "Permanent Firebase cloud vault save",
+    ],
   },
   unlimited: {
-    name: "Unlimited Pro",
-    price: "$9.99/mo",
-    description: "Unlimited contracts + AI analysis",
+    name: "Monthly Membership",
+    price: "$4.99",
+    cadence: "/month",
+    description: "Unlimited contracts, AI agent, risk review & e-signing",
     features: [
-      "Unlimited AI contracts",
-      "Contract analysis",
-      "Chat with contracts",
-      "Priority support",
+      "Unlimited contracts across all 30 templates",
+      "AI Contract Agent chat & bespoke clause drafting",
+      "Red / Yellow / Green contract review & explainer",
+      "Unlimited built-in + OpenSign/Documenso e-signing",
       "Cancel anytime",
     ],
   },
-}
+} as const
 
 export default function CheckoutPage() {
-  const params = useParams()
+  const params = useParams<{ plan: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user: authUser } = useAuthUser()
+  const { user } = useFirebase()
+
+  const plan = params?.plan as "per_contract" | "unlimited"
+  const contractSlug = searchParams.get("contract")
+  const planDetails = PLAN_DETAILS[plan]
+
   const [loading, setLoading] = useState(true)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
+  const [stripeUnavailable, setStripeUnavailable] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [couponCode, setCouponCode] = useState("")
-  const [couponApplied, setCouponApplied] = useState<string | null>(null)
-  const [couponError, setCouponError] = useState<string | null>(null)
-  const [applyingCoupon, setApplyingCoupon] = useState(false)
-
-  const plan = params.plan as "per_contract" | "unlimited"
-  const contractSlug = searchParams.get("contract")
-  const returnToGenerate = searchParams.get("return_generate") === "true"
-  const planDetails = PLAN_DETAILS[plan]
-  const user = authUser ? { id: authUser.id, email: authUser.email || "" } : null
-
-  const createCheckoutSession = useCallback(
-    async (coupon?: string) => {
-      try {
-        const res = await fetch("/api/create-checkout-session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            productType: plan,
-            contractSlug,
-            couponCode: coupon,
-          }),
-        })
-
-        const data = await res.json()
-
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to create checkout session")
-        }
-
-        setClientSecret(data.clientSecret)
-        return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong")
-        return false
-      }
-    },
-    [plan, contractSlug],
-  )
-
-  useEffect(() => {
-    const init = async () => {
-      await createCheckoutSession()
+  const createCheckoutSession = useCallback(async () => {
+    if (!stripeKey) {
+      setStripeUnavailable(true)
       setLoading(false)
+      return
     }
-
-    if (plan && PLAN_DETAILS[plan]) {
-      init()
-    } else {
-      router.push("/pricing")
-    }
-  }, [plan, contractSlug, router, createCheckoutSession])
-
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return
-
-    setApplyingCoupon(true)
-    setCouponError(null)
-
     try {
       const res = await fetch("/api/create-checkout-session", {
         method: "POST",
@@ -110,225 +69,144 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           productType: plan,
           contractSlug,
-          couponCode: couponCode.trim().toUpperCase(),
         }),
       })
-
       const data = await res.json()
-
       if (!res.ok) {
-        setCouponError(data.error || "Invalid coupon code")
-        return
+        if (res.status === 503 || String(data.error || "").toLowerCase().includes("stripe")) {
+          setStripeUnavailable(true)
+          return
+        }
+        throw new Error(data.error || "Unable to initialize Stripe checkout.")
       }
-
       setClientSecret(data.clientSecret)
-      setCouponApplied(couponCode.trim().toUpperCase())
-      setCouponError(null)
     } catch (err) {
-      setCouponError("Failed to apply coupon")
+      setError(err instanceof Error ? err.message : "Failed to initialize checkout.")
     } finally {
-      setApplyingCoupon(false)
+      setLoading(false)
     }
-  }
+  }, [plan, contractSlug])
 
-  const handleRemoveCoupon = async () => {
-    setApplyingCoupon(true)
-    setCouponApplied(null)
-    setCouponCode("")
-    setCouponError(null)
+  useEffect(() => {
+    if (!planDetails) {
+      router.push("/pricing")
+      return
+    }
+    createCheckoutSession()
+  }, [planDetails, router, createCheckoutSession])
 
-    await createCheckoutSession()
-    setApplyingCoupon(false)
-  }
-
-  if (!planDetails) {
-    return null
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-16 flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
-            <p className="text-lg text-foreground">Preparing checkout...</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-16">
-          <Card className="max-w-md mx-auto bg-card border-border">
-            <CardContent className="pt-8 text-center">
-              <p className="text-destructive mb-4">{error}</p>
-              <Button asChild>
-                <Link href="/pricing">Back to Pricing</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    )
-  }
+  if (!planDetails) return null
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#050505] text-[#FAFAFA] flex flex-col">
       <Header />
 
-      <div className="container mx-auto px-4 py-8 lg:py-16">
-        <div className="max-w-5xl mx-auto">
-          {/* Back button */}
-          <Link
-            href="/pricing"
-            className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to pricing
-          </Link>
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12">
+        <Link
+          href="/pricing"
+          className="inline-flex items-center gap-2 text-sm text-white/55 hover:text-white mb-8 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Pricing
+        </Link>
 
-          <div className="grid lg:grid-cols-5 gap-8">
-            {/* Order Summary - Left side */}
-            <div className="lg:col-span-2 order-2 lg:order-1">
-              <Card className="bg-card border-border sticky top-8">
-                <CardHeader>
-                  <CardTitle className="text-xl">Order Summary</CardTitle>
-                  <CardDescription>
-                    {user ? "Complete your purchase" : "Pay securely, then create your account"}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {/* Plan details */}
-                  <div className="p-4 rounded-lg bg-secondary/50 border border-border">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <h3 className="font-semibold text-foreground">{planDetails.name}</h3>
-                        <p className="text-sm text-muted-foreground">{planDetails.description}</p>
-                      </div>
-                      <span className="text-xl font-bold text-primary">{planDetails.price}</span>
-                    </div>
-                    {couponApplied && (
-                      <div className="mt-3 flex items-center gap-2 text-sm text-green-500">
-                        <CheckCircle className="w-4 h-4" />
-                        <span>Coupon {couponApplied} applied</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Promo code section */}
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                      <Tag className="w-4 h-4" />
-                      <span>Have a promo code?</span>
-                    </div>
-
-                    {couponApplied ? (
-                      <div className="flex items-center justify-between p-3 rounded-lg bg-green-500/10 border border-green-500/20">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-green-500" />
-                          <span className="text-sm font-medium text-green-500">{couponApplied}</span>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleRemoveCoupon}
-                          disabled={applyingCoupon}
-                          className="text-muted-foreground hover:text-foreground"
-                        >
-                          {applyingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : "Remove"}
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Enter coupon code"
-                          value={couponCode}
-                          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                          className="flex-1 bg-secondary/50"
-                          onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
-                        />
-                        <Button
-                          onClick={handleApplyCoupon}
-                          disabled={!couponCode.trim() || applyingCoupon}
-                          variant="outline"
-                        >
-                          {applyingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : "Apply"}
-                        </Button>
-                      </div>
-                    )}
-
-                    {couponError && (
-                      <div className="flex items-center gap-2 text-sm text-destructive">
-                        <XCircle className="w-4 h-4" />
-                        <span>{couponError}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Features */}
-                  <div className="space-y-3">
-                    <p className="text-sm font-medium text-foreground">What's included:</p>
-                    {planDetails.features.map((feature, i) => (
-                      <div key={i} className="flex items-center gap-3 text-sm">
-                        <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-                        <span className="text-muted-foreground">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Trust badges */}
-                  <div className="pt-4 border-t border-border">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                      <Shield className="w-4 h-4 text-green-500" />
-                      <span>Secure checkout powered by Stripe</span>
-                    </div>
-                  </div>
-
-                  {/* User info or guest notice */}
-                  <div className="pt-4 border-t border-border">
-                    {user ? (
-                      <>
-                        <p className="text-xs text-muted-foreground">Purchasing as:</p>
-                        <p className="text-sm text-foreground font-medium">{user.email}</p>
-                      </>
-                    ) : (
-                      <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-                        <p className="text-sm text-foreground">
-                          {returnToGenerate
-                            ? "After payment, create your account and your contract will be generated automatically!"
-                            : "After payment, you'll create your account to access your purchase."}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Summary */}
+          <div className="lg:col-span-5 rounded-lg border border-white/10 bg-[#0A0A0A] p-6 space-y-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-[#C9A227] font-semibold">
+                Order Summary
+              </p>
+              <h1 className="font-serif text-2xl font-bold text-white mt-1">
+                {planDetails.name}
+              </h1>
+              <p className="text-sm text-white/55 mt-1">{planDetails.description}</p>
             </div>
 
-            {/* Stripe Embedded Checkout - Right side */}
-            <div className="lg:col-span-3 order-1 lg:order-2">
-              <Card className="bg-card border-border overflow-hidden">
-                <CardHeader className="border-b border-border">
-                  <CardTitle>Payment Details</CardTitle>
-                  <CardDescription>Enter your payment information to complete purchase</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                  {clientSecret && (
-                    <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
-                      <EmbeddedCheckout className="min-h-[400px]" />
-                    </EmbeddedCheckoutProvider>
-                  )}
-                </CardContent>
-              </Card>
+            <div className="py-4 border-y border-white/10 flex items-baseline justify-between">
+              <span className="text-sm text-white/60">Total</span>
+              <div>
+                <span className="font-serif text-3xl font-bold text-white tabular-nums">
+                  {planDetails.price}
+                </span>
+                <span className="text-xs text-white/50 ml-1">{planDetails.cadence}</span>
+              </div>
+            </div>
+
+            <ul className="space-y-2.5">
+              {planDetails.features.map((feat) => (
+                <li key={feat} className="flex items-start gap-2.5 text-sm text-white/75">
+                  <Check className="h-4 w-4 text-[#C9A227] shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="pt-4 border-t border-white/10 flex items-center gap-2 text-xs text-white/50">
+              <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+              <span>
+                {user?.email
+                  ? `Signed in as ${user.email}`
+                  : "Sign in anytime with Google to sync your cloud vault."}
+              </span>
             </div>
           </div>
+
+          {/* Payment Pane */}
+          <div className="lg:col-span-7 rounded-lg border border-white/10 bg-[#0A0A0A] p-6">
+            {loading ? (
+              <div className="py-20 flex flex-col items-center justify-center gap-3 text-white/55">
+                <Loader2 className="h-6 w-6 animate-spin text-[#C9A227]" />
+                <p className="text-sm">Preparing secure checkout...</p>
+              </div>
+            ) : clientSecret && stripePromise ? (
+              <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
+                <EmbeddedCheckout className="min-h-[420px]" />
+              </EmbeddedCheckoutProvider>
+            ) : stripeUnavailable ? (
+              <div className="py-10 text-center space-y-4">
+                <Sparkles className="h-8 w-8 text-[#C9A227] mx-auto" />
+                <h2 className="font-serif text-2xl font-bold text-white">
+                  Instant Workspace Access Enabled
+                </h2>
+                <p className="text-sm text-white/60 max-w-md mx-auto leading-relaxed">
+                  Stripe billing keys are not connected in this preview environment yet, so you can draft contracts, test all 30 templates, and send e-signatures immediately in the Contract Agent.
+                </p>
+                <div className="pt-2 flex flex-wrap justify-center gap-3">
+                  <Button
+                    asChild
+                    className="bg-[#CC0000] hover:bg-[#b30000] text-white font-semibold"
+                  >
+                    <Link
+                      href={
+                        contractSlug
+                          ? `/generate?template=${encodeURIComponent(contractSlug)}`
+                          : "/generate"
+                      }
+                    >
+                      Open Contract Agent
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="border-white/15 bg-transparent text-white hover:bg-white/10"
+                  >
+                    <Link href="/dashboard">Go to Vault Dashboard</Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="py-12 text-center space-y-4">
+                <p className="text-sm text-red-400">{error || "Checkout could not be loaded."}</p>
+                <Button asChild variant="outline" className="border-white/15 text-white">
+                  <Link href="/pricing">Return to Pricing</Link>
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

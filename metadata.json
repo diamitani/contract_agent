@@ -1,0 +1,8 @@
+{
+  "name": "ArtispreneurContracts",
+  "description": "ArtispreneurContracts (Powered by Artispreneur) — AI-powered music contract agent with 30 industry templates, risk review, Firebase cloud vault, and built-in + OpenSign/Documenso e-signature sending.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

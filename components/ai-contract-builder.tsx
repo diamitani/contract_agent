@@ -170,7 +170,7 @@ export function AiContractBuilder({ onContractSaved }: AiContractBuilderProps) {
       }
     } catch (err) {
       console.error("[builder] Agent chat error:", err)
-      setAgentError("Agent backend unavailable. Use the form or select a template manually.")
+      setAgentError("The agent is unavailable right now. Use the form or select a template manually.")
     } finally {
       setIsThinking(false)
     }

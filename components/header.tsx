@@ -1,9 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
-import { Sparkles, LogOut, User, FileText, CreditCard, Menu, Home, MessageSquare } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
+import { LogOut, Menu, FileText, Sparkles, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -15,259 +14,205 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { useState } from "react"
-
-function getProfile(): { name: string; stageName: string; artistType?: string } | null {
-  if (typeof window === "undefined") return null
-  try {
-    const p = localStorage.getItem("artispreneur_profile")
-    return p ? JSON.parse(p) : null
-  } catch { return null }
-}
-
-function isLoggedIn(): boolean {
-  if (typeof window === "undefined") return false
-  return localStorage.getItem("artispreneur_logged_in") === "true"
-}
-
-function doLogout() {
-  localStorage.removeItem("artispreneur_logged_in")
-  window.location.href = "/"
-}
+import { useFirebase } from "@/lib/firebase/provider"
 
 export function Header() {
   const pathname = usePathname()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const loggedIn = isLoggedIn()
-  const profile = getProfile()
-  const displayName = profile?.stageName || profile?.name || "Artist"
+  const { user, profile, authReady, logOut } = useFirebase()
+
+  const displayName = profile?.stageName || profile?.displayName || user?.displayName || "Artist"
   const initial = displayName[0]?.toUpperCase() || "A"
 
   const navLinks = [
-    { href: "/", label: "Home", icon: Home },
-    { href: "/generate", label: "Generate", icon: Sparkles },
-    { href: "/templates", label: "Templates", icon: FileText },
-    { href: "/pricing", label: "Pricing", icon: CreditCard },
+    { href: "/generate", label: "Contract Agent" },
+    { href: "/templates", label: "Templates" },
+    { href: "/pricing", label: "Pricing" },
+    { href: "/dashboard", label: "Dashboard" },
   ]
 
+  const handleLogout = async () => {
+    await logOut()
+    router.push("/")
+  }
+
   return (
-    <header className="border-b border-[rgba(255,255,255,0.06)] bg-[#050505]/80 backdrop-blur-md sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
-          <Image
-            src="/images/artispreneur-20logo.png"
+    <header className="border-b border-white/[0.08] bg-[#050505]/90 backdrop-blur-md sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Artispreneur Crest + Single-line Brand Wordmark */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+        >
+          <img
+            src="/assets/aistudio/artispreneur-logo_810f79e5.png"
             alt="Artispreneur"
-            width={36}
-            height={36}
-            className="rounded-lg w-8 h-8 sm:w-9 sm:h-9"
+            className="h-8 w-8 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
           />
-          <div className="flex flex-col">
-            <span
-              className="text-base sm:text-lg font-bold tracking-tight"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Rostr<span style={{ color: "#C9A227" }}>Contracts</span>
-            </span>
-            <span
-              className="text-[8px] font-bold uppercase tracking-[1px] hidden sm:block"
-              style={{ color: "rgba(250,250,250,0.3)" }}
-            >
-              Powered by Artispreneur
-            </span>
-          </div>
+          <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#FAFAFA]">
+            Artispreneur<span className="text-[#C9A227]">Contracts</span>
+          </span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-6">
+        {/* Zone 2: 4 Clean Single-Line Nav Links */}
+        <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
           {navLinks.map((link) => {
-            const Icon = link.icon
+            const active =
+              link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href)
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-[13px] flex items-center gap-1.5 transition-colors font-medium ${
-                  pathname === link.href
+                className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  active
                     ? "text-[#C9A227]"
-                    : "text-white/50 hover:text-white/80"
+                    : "text-white/60 hover:text-white"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
                 {link.label}
               </Link>
             )
           })}
+        </nav>
 
-          <div className="flex items-center gap-1.5 text-[#C9A227]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span className="text-[11px] font-semibold tracking-[0.05em] uppercase">
-              AI-Powered
-            </span>
-          </div>
-
-          {loggedIn ? (
+        {/* Zone 3: Single Primary Action or Account Menu */}
+        <div className="hidden md:flex items-center shrink-0">
+          {!authReady ? (
+            <div className="h-9 w-24 rounded-md bg-white/5 animate-pulse" />
+          ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
-                  <Avatar className="h-8 w-8 border border-[rgba(201,162,39,0.3)]">
-                    <AvatarFallback
-                      className="text-xs font-bold"
-                      style={{ backgroundColor: "#CC0000", color: "#fff" }}
-                    >
+                <Button
+                  variant="ghost"
+                  className="h-9 px-2.5 gap-2.5 rounded-md border border-white/10 hover:bg-white/5 whitespace-nowrap shrink-0"
+                >
+                  <Avatar className="h-6 w-6">
+                    <AvatarFallback className="text-[11px] font-bold bg-[#CC0000] text-white">
                       {initial}
                     </AvatarFallback>
                   </Avatar>
+                  <span className="text-sm font-medium text-white/90 max-w-[130px] truncate">
+                    {displayName}
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" style={{ backgroundColor: "#0A0A0A", borderColor: "rgba(255,255,255,0.08)" }}>
-                <div className="flex items-center justify-start gap-2 p-2">
-                  <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-semibold text-sm text-white">{displayName}</p>
-                    <p className="text-xs text-white/40">{profile?.artistType || "Artist"}</p>
-                  </div>
+              <DropdownMenuContent
+                className="w-56 bg-[#0A0A0A] border-white/10"
+                align="end"
+              >
+                <div className="px-3 py-2">
+                  <p className="text-sm font-semibold text-white truncate">{displayName}</p>
+                  <p className="text-xs text-white/45 truncate">{user.email}</p>
                 </div>
-                <DropdownMenuSeparator className="bg-white/8" />
-                <DropdownMenuItem asChild className="text-white/70 hover:text-white focus:text-white">
-                  <Link href="/dashboard" className="cursor-pointer text-[13px]">
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    Dashboard
+                <DropdownMenuSeparator className="bg-white/10" />
+                <DropdownMenuItem asChild className="text-white/80 focus:text-white cursor-pointer">
+                  <Link href="/dashboard">
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Vault & Signatures
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="text-white/70 hover:text-white focus:text-white">
-                  <Link href="/generate" className="cursor-pointer text-[13px]">
+                <DropdownMenuItem asChild className="text-white/80 focus:text-white cursor-pointer">
+                  <Link href="/generate">
                     <Sparkles className="mr-2 h-4 w-4" />
-                    Generate Contract
+                    Contract Agent
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-white/8" />
+                <DropdownMenuItem asChild className="text-white/80 focus:text-white cursor-pointer">
+                  <Link href="/templates">
+                    <FileText className="mr-2 h-4 w-4" />
+                    30 Contract Library
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-white/10" />
                 <DropdownMenuItem
-                  onClick={doLogout}
-                  className="cursor-pointer text-white/50 hover:text-red-400 focus:text-red-400 text-[13px]"
+                  onClick={handleLogout}
+                  className="text-red-400 focus:text-red-300 cursor-pointer"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
-                  Sign out
+                  Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <div className="flex items-center gap-3">
-              <Button asChild variant="ghost" size="sm" className="text-white/60 hover:text-white text-[13px]">
-                <Link href="/auth/sign-in">Log in</Link>
-              </Button>
-              <Button
-                asChild
-                size="sm"
-                className="text-[13px] font-semibold"
-                style={{ backgroundColor: "#CC0000", color: "#fff" }}
-              >
-                <Link href="/auth/sign-up">Get Started Free</Link>
-              </Button>
-            </div>
+            <Link
+              href="/auth/sign-in"
+              className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-[#CC0000] hover:bg-[#b30000] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0"
+            >
+              Sign In
+            </Link>
           )}
-        </nav>
+        </div>
 
-        {/* Mobile Navigation */}
-        <div className="flex lg:hidden items-center gap-2">
-          {loggedIn && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
-                  <Avatar className="h-8 w-8 border border-[rgba(201,162,39,0.3)]">
-                    <AvatarFallback
-                      className="text-xs font-bold"
-                      style={{ backgroundColor: "#CC0000", color: "#fff" }}
-                    >
-                      {initial}
-                    </AvatarFallback>
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" style={{ backgroundColor: "#0A0A0A", borderColor: "rgba(255,255,255,0.08)" }}>
-                <div className="flex items-center justify-start gap-2 p-2">
-                  <div className="flex flex-col space-y-1 leading-none">
-                    <p className="font-semibold text-sm text-white">{displayName}</p>
-                  </div>
-                </div>
-                <DropdownMenuSeparator className="bg-white/8" />
-                <DropdownMenuItem asChild className="text-white/70">
-                  <Link href="/dashboard">Dashboard</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild className="text-white/70">
-                  <Link href="/generate">Generate Contract</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-white/8" />
-                <DropdownMenuItem onClick={doLogout} className="cursor-pointer text-red-400">
-                  <LogOut className="mr-2 h-4 w-4" /> Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-
+        {/* Mobile Menu */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-white/60">
+              <Button variant="ghost" size="icon" className="h-10 w-10 text-white/75">
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle menu</span>
+                <span className="sr-only">Open menu</span>
               </Button>
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-[280px] sm:w-[320px] border-l border-[rgba(255,255,255,0.06)]"
-              style={{ backgroundColor: "#050505" }}
+              className="w-[280px] border-l border-white/10 bg-[#050505]"
             >
-              <div className="flex flex-col h-full">
-                <div className="flex items-center justify-between pb-6 border-b border-white/8">
-                  <div className="flex items-center gap-2">
-                    <Image src="/images/artispreneur-20logo.png" alt="Artispreneur" width={28} height={28} className="rounded-lg" />
-                    <span className="font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                      Rostr<span style={{ color: "#C9A227" }}>Contracts</span>
-                    </span>
-                  </div>
+              <div className="flex flex-col h-full pt-4">
+                <div className="pb-5 border-b border-white/10 flex items-center gap-2.5">
+                  <img
+                    src="/assets/aistudio/artispreneur-logo_810f79e5.png"
+                    alt="Artispreneur"
+                    className="h-7 w-7 object-contain shrink-0"
+                  />
+                  <span className="font-serif text-lg font-bold text-white">
+                    Artispreneur<span className="text-[#C9A227]">Contracts</span>
+                  </span>
                 </div>
-
                 <nav className="flex flex-col gap-1 py-6 flex-1">
                   {navLinks.map((link) => {
-                    const Icon = link.icon
+                    const active =
+                      link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href)
                     return (
                       <SheetClose asChild key={link.href}>
                         <Link
                           href={link.href}
-                          className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors text-[13px] ${
-                            pathname === link.href
+                          className={`px-3 py-3 rounded-md text-sm font-medium transition-colors ${
+                            active
                               ? "bg-[#C9A227]/10 text-[#C9A227]"
-                              : "text-white/50 hover:text-white hover:bg-white/5"
+                              : "text-white/70 hover:text-white hover:bg-white/5"
                           }`}
                         >
-                          <Icon className="w-4 h-4" />
-                          <span className="font-medium">{link.label}</span>
+                          {link.label}
                         </Link>
                       </SheetClose>
                     )
                   })}
                 </nav>
-
-                <div className="pt-6 border-t border-white/8">
-                  <div className="flex items-center gap-2 text-[#C9A227] mb-4 px-3">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span className="text-[11px] font-semibold tracking-[0.05em] uppercase">AI-Powered</span>
-                  </div>
-
-                  {!loggedIn ? (
-                    <div className="space-y-2">
+                <div className="pt-5 border-t border-white/10">
+                  {user ? (
+                    <div className="space-y-3">
+                      <div className="px-2">
+                        <p className="text-sm font-semibold text-white truncate">{displayName}</p>
+                        <p className="text-xs text-white/45 truncate">{user.email}</p>
+                      </div>
                       <SheetClose asChild>
-                        <Button asChild className="w-full text-[13px] font-semibold" style={{ backgroundColor: "#CC0000" }}>
-                          <Link href="/auth/sign-up">Get Started Free</Link>
-                        </Button>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Button asChild variant="outline" className="w-full bg-transparent text-white/60 border-white/10 text-[13px]">
-                          <Link href="/auth/sign-in">Log in</Link>
+                        <Button
+                          onClick={handleLogout}
+                          variant="outline"
+                          className="w-full border-white/15 bg-transparent text-red-400 hover:bg-white/5"
+                        >
+                          Sign Out
                         </Button>
                       </SheetClose>
                     </div>
                   ) : (
                     <SheetClose asChild>
-                      <Button onClick={doLogout} variant="ghost" className="w-full text-white/40 hover:text-red-400 text-[13px]">Sign out</Button>
+                      <Link
+                        href="/auth/sign-in"
+                        className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[#CC0000] rounded-md"
+                      >
+                        Sign In
+                      </Link>
                     </SheetClose>
                   )}
                 </div>

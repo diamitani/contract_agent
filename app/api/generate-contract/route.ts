@@ -1,50 +1,36 @@
 /**
- * Contract generation API — powered by the Artispreneur Music Contract Agent.
+ * Contract generation API, powered by the one Music Contract Agent (lib/agent).
  *
- * Tries the backend agent first (deterministic template library + AI fusion).
- * Falls back to direct LLM calls if the backend is unavailable.
- * Returns SSE stream for real-time UI updates.
+ * Phase 1 runs the agent's path in-process (template library + safety gate, AI gateway for custom clauses).
+ * Phase 2, only if the agent has no template for this contract type, asks a model directly
+ * using the same agent identity.
+ * Returns an SSE stream for real-time UI updates.
  */
 import type { NextRequest } from "next/server"
 import { callDeepSeekDirect, callOpenRouterDirect, callGeminiDirect } from "@/lib/ai"
 import { agentPrompt } from "@/lib/agent/identity"
+import { runAgent } from "@/lib/agent/path"
 
-const BACKEND_AGENT_URL = process.env.BACKEND_AGENT_URL || "http://localhost:8000"
 const encoder = new TextEncoder()
 
 function streamChunk(controller: ReadableStreamDefaultController, type: string, data: Record<string, unknown>) {
   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, ...data })}\n\n`))
 }
 
-async function tryBackendAgent(contractSlug: string, contractName: string, fields: Record<string, string>, chatInput?: string) {
+async function tryAgent(contractSlug: string, fields: Record<string, string>, chatInput?: string) {
   try {
-    const response = await fetch(`${BACKEND_AGENT_URL}/agent/draft`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.BACKEND_AGENT_TOKEN || ""}`,
-      },
-      body: JSON.stringify({
-        template_slug: contractSlug,
-        fields,
-        chat_input: chatInput || "",
-        user_is_artist: true,
-      }),
+    const result = await runAgent({
+      mode: "draft",
+      templateSlug: contractSlug,
+      fields: fields || {},
+      chatInput: chatInput || undefined,
+      userIsArtist: true,
     })
-
-    if (!response.ok) {
-      console.log("[gen] Backend agent returned", response.status)
-      return null
-    }
-
-    const data = await response.json()
-    return {
-      content: data.content,
-      model: `agent-${data.model_used}`,
-      deliverables: data.deliverables,
-    }
+    const content = typeof result.legacy.content === "string" ? result.legacy.content : ""
+    if (!content) return null
+    return { content, model: `agent-${result.model_used}`, deliverables: result.deliverables, open_items: result.open_items }
   } catch (e) {
-    console.log("[gen] Backend agent unavailable, falling back to direct LLM:", e)
+    console.log("[gen] Agent could not draft, falling back to direct LLM:", e)
     return null
   }
 }
@@ -58,8 +44,8 @@ export async function POST(request: NextRequest) {
 
     const stream = new ReadableStream({
       async start(controller) {
-        // Phase 1: Try backend agent first
-        const agentResult = await tryBackendAgent(contract_type, contract_name, fields, chat_input)
+        // Phase 1: the agent's own path
+        const agentResult = await tryAgent(contract_type, fields, chat_input)
 
         if (agentResult && agentResult.content) {
           // Stream agent result
@@ -75,6 +61,7 @@ export async function POST(request: NextRequest) {
             fields,
             model: agentResult.model || "agent",
             deliverables: agentResult.deliverables,
+            open_items: agentResult.open_items,
           })
           controller.close()
           return
@@ -106,7 +93,7 @@ export async function POST(request: NextRequest) {
           "Exhibits/schedules for project-specific details",
         ].join("\n")
 
-        // Same agent as the backend (backend/app/agent/SOUL.md), condensed in lib/agent/identity.ts.
+        // Same agent (lib/agent/SOUL.md), via lib/agent/identity.ts.
         const SYSTEM_INSTRUCTIONS = agentPrompt(`Draft a complete, full-length music-business agreement from the artist's facts. Include every section from the checklist that the deal needs, in proper contract language, fully written out. Any fact not provided is written [TO CONFIRM: what is missing], never guessed.
 
 ## Required Sections Checklist:

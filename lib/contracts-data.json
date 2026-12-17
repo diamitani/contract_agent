@@ -1,0 +1,4647 @@
+[
+  {
+    "id": "2",
+    "slug": "artist-label-recording-agreement",
+    "name": "Artist / Label Recording Agreement",
+    "description": "Artist-protective agreement between Artist and Label covering sound recording master, income royalty recoupment, approvals creative control.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Artist",
+      "Label"
+    ],
+    "rightsAffected": [
+      "sound_recording_master",
+      "income_royalty_recoupment",
+      "approvals_creative_control",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Advance amount and recoupment structure",
+      "Royalty rate (% of net receipts) and how it's calculated",
+      "Recording fund / budget and whether unspent funds go to the artist",
+      "Whether costs (video, marketing, tour support) are recoupable or cross-collateralized against other income"
+    ],
+    "controlFields": [
+      "Album/song delivery commitment (how many records, minimum length/quality standard)",
+      "Creative control over artwork, singles, mixing/mastering, release timing",
+      "Options: does the label have the right to pick up further albums, and on what terms?",
+      "Term and what happens if the label doesn't release the record within X months (reversion)"
+    ],
+    "intakeQuestions": [
+      "Does the artist want to keep master ownership (distribution-style deal) or is a traditional ownership transfer acceptable given the advance/support offered?",
+      "What advance, if any, is on the table, and what specifically does it need to cover?",
+      "How many albums/songs is this deal for, and is there an option for more?",
+      "What happens if the label doesn't release the music — is there a release deadline with reversion rights?",
+      "What creative approvals does the artist want to keep (single choice, artwork, video treatment)?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "perpetual or 'life of copyright' master ownership transfer with no reversion."
+      },
+      {
+        "severity": "red",
+        "text": "cross-collateralization across unrelated projects (video costs recouped from touring, etc.)."
+      },
+      {
+        "severity": "yellow",
+        "text": "vague 'all rights in all media now known or hereafter devised, throughout the universe' language — push for defined scope."
+      },
+      {
+        "severity": "yellow",
+        "text": "open-ended multi-album options with no minimum advance guaranteed for later albums."
+      }
+    ],
+    "pdfUrl": "/contracts/artist-label-recording-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Label Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter label full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Label Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Advance amount and recoupment structure",
+        "description": "Advance amount and recoupment structure • Royalty rate (% of net receipts) and how it's calculated • Recording fund / budget and whether unspent funds go to the artist • Whether costs (video, marketing, tour support) are recoupable or cross-collateralized against other income"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Album/song delivery commitment (how many records, minimum length/quality standard)",
+        "description": "Album/song delivery commitment (how many records, minimum length/quality standard) • Creative control over artwork, singles, mixing/mastering, release timing • Options: does the label have the right to pick up further albums, and on what terms? • Term and what happens if the label doesn't release the record within X months (reversion)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Does the artist want to keep master ownership (distribution-style deal) or is a traditi...",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the artist want to keep master ownership (distribution-style deal) or is a traditional ownership transfer acceptable given the advance/support offered?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What advance, if any, is on the table, and what specifically does it need to cover?",
+        "type": "textarea",
+        "required": false,
+        "description": "What advance, if any, is on the table, and what specifically does it need to cover?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "How many albums/songs is this deal for, and is there an option for more?",
+        "type": "textarea",
+        "required": false,
+        "description": "How many albums/songs is this deal for, and is there an option for more?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "1",
+    "slug": "artist-booking-agreement",
+    "name": "Artist Booking Agreement (Show/Event)",
+    "description": "Artist-protective agreement between Band and Operator covering income royalty recoupment, liability indemnification insurance, dispute resolution governing law.",
+    "category": "Management & Booking",
+    "categoryKey": "management_and_booking",
+    "image": "/images/contracts/management_business.jpg",
+    "parties": [
+      "Band",
+      "Operator"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment",
+      "liability_indemnification_insurance",
+      "dispute_resolution_governing_law"
+    ],
+    "moneyFields": [
+      "Guaranteed fee, deposit, and balance due date",
+      "Percentage of door/ticket sales, if applicable, and how it's verified",
+      "Who covers travel/lodging"
+    ],
+    "controlFields": [
+      "Set time and length",
+      "Merch selling rights at the venue and any commission the venue takes",
+      "Recording/broadcast rights for the performance — does the artist retain rights to any recording of the show?"
+    ],
+    "intakeQuestions": [
+      "What's the date, venue, fee, and payment structure (flat guarantee vs. door split)?",
+      "What deposit is required and when is the balance due?",
+      "Does the promoter want to record or livestream the show? If so, on what terms?",
+      "What are the merch terms at this show?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no deposit required — increases risk of a no-pay cancellation."
+      },
+      {
+        "severity": "yellow",
+        "text": "broad recording/broadcast rights grant to the venue/promoter with no artist approval or compensation for later use."
+      }
+    ],
+    "pdfUrl": "/contracts/artist-booking-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Band Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter band full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Band Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Operator Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter operator full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Operator Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Guaranteed fee, deposit, and balance due date",
+        "description": "Guaranteed fee, deposit, and balance due date • Percentage of door/ticket sales, if applicable, and how it's verified • Who covers travel/lodging"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Set time and length",
+        "description": "Set time and length • Merch selling rights at the venue and any commission the venue takes • Recording/broadcast rights for the performance — does the artist retain rights to any recording of the show?"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's the date, venue, fee, and payment structure (flat guarantee vs. door split)?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the date, venue, fee, and payment structure (flat guarantee vs. door split)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What deposit is required and when is the balance due?",
+        "type": "textarea",
+        "required": false,
+        "description": "What deposit is required and when is the balance due?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Does the promoter want to record or livestream the show? If so, on what terms?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the promoter want to record or livestream the show? If so, on what terms?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "slug": "artist-management-agreement",
+    "name": "Artist Management Agreement",
+    "description": "Artist-protective agreement between Artist and Manager covering income royalty recoupment, term renewal termination, exclusivity noncompete.",
+    "category": "Management & Booking",
+    "categoryKey": "management_and_booking",
+    "image": "/images/contracts/management_business.jpg",
+    "parties": [
+      "Artist",
+      "Manager"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment",
+      "term_renewal_termination",
+      "exclusivity_noncompete"
+    ],
+    "moneyFields": [
+      "Commission rate (typically 15-20% of gross income)",
+      "What income is commissionable (recording, publishing, touring, merch, brand deals, sync)",
+      "What is excluded (e.g., pre-existing deals, songwriting-only income if a separate publisher exists)",
+      "Commission on income earned after termination (post-term/sunset commission) and for how long"
+    ],
+    "controlFields": [
+      "Exclusivity: is the Manager the artist's only manager, or only for certain territories/activities?",
+      "Term length and whether there are renewal options tied to performance benchmarks",
+      "Termination triggers: for cause (breach, fraud, inactivity) and for convenience (notice period)",
+      "Key-person clause if signing with a management company, not an individual"
+    ],
+    "intakeQuestions": [
+      "Is this a new relationship or formalizing an existing informal one? (If informal, note the actual start date — commission disputes often hinge on this.)",
+      "What commission rate did they agree on verbally, if any?",
+      "Is the manager an individual or does the artist need to contract with their company?",
+      "Does the artist already have a separate publisher, booking agent, or label? (affects what's commissionable and avoids double-commissioning)",
+      "How long should the initial term run, and should renewal depend on the manager hitting specific milestones (e.g., securing a certain amount of income)?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "commission on ALL income for life, or with no sunset after termination."
+      },
+      {
+        "severity": "red",
+        "text": "manager also acting as booking agent, label, or publisher without disclosure — commission stacking."
+      },
+      {
+        "severity": "yellow",
+        "text": "automatic renewal options with no artist opt-out or performance trigger."
+      },
+      {
+        "severity": "yellow",
+        "text": "broad power of attorney allowing the manager to sign contracts or spend money without artist sign-off."
+      }
+    ],
+    "pdfUrl": "/contracts/artist-management-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Manager Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter manager full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Manager Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Commission rate (typically 15-20% of gross income)",
+        "description": "Commission rate (typically 15-20% of gross income) • What income is commissionable (recording, publishing, touring, merch, brand deals, sync) • What is excluded (e.g., pre-existing deals, songwriting-only income if a separate publisher exists) • Commission on income earned after termination (post-term/sunset commission) and for how long"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Exclusivity: is the Manager the artist's only manager, or only for certain territories/activities?",
+        "description": "Exclusivity: is the Manager the artist's only manager, or only for certain territories/activities? • Term length and whether there are renewal options tied to performance benchmarks • Termination triggers: for cause (breach, fraud, inactivity) and for convenience (notice period) • Key-person clause if signing with a management company, not an individual"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Is this a new relationship or formalizing an existing informal one? (If informal, note ...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this a new relationship or formalizing an existing informal one? (If informal, note the actual start date — commission disputes often hinge on this.)",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What commission rate did they agree on verbally, if any?",
+        "type": "textarea",
+        "required": false,
+        "description": "What commission rate did they agree on verbally, if any?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Is the manager an individual or does the artist need to contract with their company?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is the manager an individual or does the artist need to contract with their company?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "4",
+    "slug": "booking-agent-agreement",
+    "name": "Booking / Talent Agent Agreement",
+    "description": "Artist-protective agreement between Artist and Agent covering income royalty recoupment, exclusivity noncompete, term renewal termination.",
+    "category": "Management & Booking",
+    "categoryKey": "management_and_booking",
+    "image": "/images/contracts/management_business.jpg",
+    "parties": [
+      "Artist",
+      "Agent"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment",
+      "exclusivity_noncompete",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Commission rate on gross performance fees (industry norm ~10-20%)",
+      "Who pays deposit/travel/rider costs and whether they're deducted before or after commission",
+      "Minimum guarantee or fee floor the agent must secure, if any"
+    ],
+    "controlFields": [
+      "Exclusive vs. non-exclusive, and for which territory (city/region/country/worldwide)",
+      "Whether the artist must run other offers through the agent or can self-book certain shows",
+      "Term and notice period to terminate",
+      "Whether the agent needs artist sign-off before accepting an offer, or has standing authority up to a certain fee"
+    ],
+    "intakeQuestions": [
+      "What territory does this agent actually work — local, regional, national, international?",
+      "Should the artist be able to book shows themselves without commission, or is everything exclusive?",
+      "What's the agreed commission percentage, and is it before or after travel/production costs?",
+      "Is there a minimum number of shows/income the agent must deliver to keep the exclusive?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "worldwide exclusivity when the agent only actually has relationships in one region."
+      },
+      {
+        "severity": "yellow",
+        "text": "no minimum activity requirement — agent can sit on exclusive rights without booking anything."
+      },
+      {
+        "severity": "red",
+        "text": "agent given authority to accept offers and bind the artist without prior approval."
+      }
+    ],
+    "pdfUrl": "/contracts/booking-agent-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Agent Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter agent full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Agent Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Commission rate on gross performance fees (industry norm ~10-20%)",
+        "description": "Commission rate on gross performance fees (industry norm ~10-20%) • Who pays deposit/travel/rider costs and whether they're deducted before or after commission • Minimum guarantee or fee floor the agent must secure, if any"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Exclusive vs. non-exclusive, and for which territory (city/region/country/worldwide)",
+        "description": "Exclusive vs. non-exclusive, and for which territory (city/region/country/worldwide) • Whether the artist must run other offers through the agent or can self-book certain shows • Term and notice period to terminate • Whether the agent needs artist sign-off before accepting an offer, or has standing authority up to a certain fee"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What territory does this agent actually work — local, regional, national, international?",
+        "type": "textarea",
+        "required": false,
+        "description": "What territory does this agent actually work — local, regional, national, international?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Should the artist be able to book shows themselves without commission, or is everything...",
+        "type": "textarea",
+        "required": false,
+        "description": "Should the artist be able to book shows themselves without commission, or is everything exclusive?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What's the agreed commission percentage, and is it before or after travel/production co...",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the agreed commission percentage, and is it before or after travel/production costs?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "slug": "brand-sponsorship-agreement",
+    "name": "Brand Sponsorship Agreement",
+    "description": "Artist-protective agreement between Artist and Brand covering name image likeness, exclusivity noncompete, income royalty recoupment.",
+    "category": "Brand & Content",
+    "categoryKey": "brand_and_content",
+    "image": "/images/contracts/brand_media.jpg",
+    "parties": [
+      "Artist",
+      "Brand"
+    ],
+    "rightsAffected": [
+      "name_image_likeness",
+      "exclusivity_noncompete",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Sponsorship fee structure and payment schedule",
+      "Performance bonuses/milestones, if any (streams, event attendance, social metrics)"
+    ],
+    "controlFields": [
+      "Category exclusivity (artist can't endorse a competing brand)",
+      "Creative approval over how the brand uses the artist's name/image",
+      "Morals/reputation clause — mutual, not one-sided"
+    ],
+    "intakeQuestions": [
+      "What's the campaign scope — single activation, ongoing partnership, tour sponsorship?",
+      "What's the fee and payment schedule, and are there performance bonuses?",
+      "What exclusivity is the brand asking for, and does it conflict with any existing deals?",
+      "Does the artist want a morals clause to be mutual (either side can exit for cause)?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "one-sided morals clause that lets the brand terminate for any reputational issue, with no equivalent protection for the artist if the brand does something damaging."
+      },
+      {
+        "severity": "yellow",
+        "text": "broad category exclusivity with no carve-out for the artist's existing deals."
+      }
+    ],
+    "pdfUrl": "/contracts/brand-sponsorship-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Brand Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter brand full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Brand Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Sponsorship fee structure and payment schedule",
+        "description": "Sponsorship fee structure and payment schedule • Performance bonuses/milestones, if any (streams, event attendance, social metrics)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Category exclusivity (artist can't endorse a competing brand)",
+        "description": "Category exclusivity (artist can't endorse a competing brand) • Creative approval over how the brand uses the artist's name/image • Morals/reputation clause — mutual, not one-sided"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's the campaign scope — single activation, ongoing partnership, tour sponsorship?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the campaign scope — single activation, ongoing partnership, tour sponsorship?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the fee and payment schedule, and are there performance bonuses?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the fee and payment schedule, and are there performance bonuses?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What exclusivity is the brand asking for, and does it conflict with any existing deals?",
+        "type": "textarea",
+        "required": false,
+        "description": "What exclusivity is the brand asking for, and does it conflict with any existing deals?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "slug": "copyright-license-agreement",
+    "name": "Copyright License Agreement (Mechanical/Publisher License)",
+    "description": "Artist-protective agreement between Publisher and Company covering composition publishing, income royalty recoupment, term renewal termination.",
+    "category": "Licensing",
+    "categoryKey": "licensing",
+    "image": "/images/contracts/licensing_sync.jpg",
+    "parties": [
+      "Publisher",
+      "Company"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "income_royalty_recoupment",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Royalty rate per record/stream/unit sold",
+      "Accounting frequency and cure period if payments are late"
+    ],
+    "controlFields": [
+      "What happens if the licensee stops paying — cancellation rights, and whether that ends only the license or also the underlying obligations"
+    ],
+    "intakeQuestions": [
+      "What specific recording, artist, and label is this license limited to?",
+      "What per-unit royalty rate was agreed?",
+      "How often should royalty statements be sent?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "license not limited to a specific artist/recording/label — could be read as broader than intended."
+      },
+      {
+        "severity": "green",
+        "text": "built-in cancellation-on-nonpayment clause protects the publisher."
+      }
+    ],
+    "pdfUrl": "/contracts/copyright-license-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Publisher Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter publisher full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Publisher Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Company Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter company full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Company Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Royalty rate per record/stream/unit sold",
+        "description": "Royalty rate per record/stream/unit sold • Accounting frequency and cure period if payments are late"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "What happens if the licensee stops paying — cancellation rights, and whether that ends only the license or also the underlying obligations",
+        "description": "What happens if the licensee stops paying — cancellation rights, and whether that ends only the license or also the underlying obligations"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What specific recording, artist, and label is this license limited to?",
+        "type": "textarea",
+        "required": false,
+        "description": "What specific recording, artist, and label is this license limited to?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What per-unit royalty rate was agreed?",
+        "type": "textarea",
+        "required": false,
+        "description": "What per-unit royalty rate was agreed?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "How often should royalty statements be sent?",
+        "type": "textarea",
+        "required": false,
+        "description": "How often should royalty statements be sent?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "slug": "dj-booking-agreement",
+    "name": "DJ Booking Agreement",
+    "description": "Artist-protective agreement between DJ and Venue or Promoter covering income royalty recoupment, term renewal termination.",
+    "category": "Live Performance & Venue",
+    "categoryKey": "live_performance_and_venue",
+    "image": "/images/contracts/live_booking.jpg",
+    "parties": [
+      "DJ",
+      "Venue or Promoter"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Total fee, deposit amount and due date, balance due date (usually night of show)",
+      "Travel, lodging, and hospitality rider costs — who pays"
+    ],
+    "controlFields": [
+      "Set length and time slot",
+      "Exclusivity radius (can the DJ play another show nearby before/after this date?)",
+      "Cancellation policy for both sides and refund of deposit"
+    ],
+    "intakeQuestions": [
+      "What's the date, venue, and set length/time slot?",
+      "What's the total fee, deposit amount, and when is the balance due?",
+      "Is there a radius clause restricting other local shows around this date?",
+      "What happens if either side needs to cancel — refund policy and notice period?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no cancellation/force majeure clause — DJ has no protection if the venue cancels last-minute."
+      },
+      {
+        "severity": "yellow",
+        "text": "deposit non-specified — always get a deposit for club/private bookings."
+      }
+    ],
+    "pdfUrl": "/contracts/dj-booking-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "DJ Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter dj full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "DJ Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Venue or Promoter Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter venue or promoter full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Venue or Promoter Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Total fee, deposit amount and due date, balance due date (usually night of show)",
+        "description": "Total fee, deposit amount and due date, balance due date (usually night of show) • Travel, lodging, and hospitality rider costs — who pays"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Set length and time slot",
+        "description": "Set length and time slot • Exclusivity radius (can the DJ play another show nearby before/after this date?) • Cancellation policy for both sides and refund of deposit"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's the date, venue, and set length/time slot?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the date, venue, and set length/time slot?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the total fee, deposit amount, and when is the balance due?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the total fee, deposit amount, and when is the balance due?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Is there a radius clause restricting other local shows around this date?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is there a radius clause restricting other local shows around this date?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "8",
+    "slug": "exclusive-beat-license-agreement",
+    "name": "Exclusive Beat License Agreement",
+    "description": "Artist-protective agreement between Producer and Artist covering composition publishing, sound recording master, income royalty recoupment.",
+    "category": "Licensing",
+    "categoryKey": "licensing",
+    "image": "/images/contracts/licensing_sync.jpg",
+    "parties": [
+      "Producer",
+      "Artist"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "sound_recording_master",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Purchase price and payment schedule (deposit vs. full payment)",
+      "Whether a separate publishing split applies on top of the purchase price"
+    ],
+    "controlFields": [
+      "Reversion window if the artist never releases anything using the beat",
+      "Producer credit requirement and exact tag wording"
+    ],
+    "intakeQuestions": [
+      "Is this a full buyout (producer keeps nothing) or an exclusive license (producer keeps underlying ownership but can't sell to anyone else)?",
+      "What's the purchase price, and is it paid upfront or as a deposit + balance on delivery?",
+      "What publishing percentage does the producer keep on the finished song?",
+      "Is there a deadline by which the artist needs to release something, after which the producer can take the beat back?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "are they aware they're giving up the right to sell this beat to anyone else, permanently, for this price? Producers sometimes under-price exclusives without registering what they're giving up."
+      },
+      {
+        "severity": "yellow",
+        "text": "no reversion clause — if the artist never uses the beat, the producer is locked out of ever selling it again with no time limit."
+      },
+      {
+        "severity": "yellow",
+        "text": "publishing split percentage left blank — this is a real revenue stream, not boilerplate; don't let it default silently."
+      }
+    ],
+    "pdfUrl": "/contracts/exclusive-beat-license-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Producer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter producer full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Producer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Purchase price and payment schedule (deposit vs. full payment)",
+        "description": "Purchase price and payment schedule (deposit vs. full payment) • Whether a separate publishing split applies on top of the purchase price"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Reversion window if the artist never releases anything using the beat",
+        "description": "Reversion window if the artist never releases anything using the beat • Producer credit requirement and exact tag wording"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Is this a full buyout (producer keeps nothing) or an exclusive license (producer keeps ...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this a full buyout (producer keeps nothing) or an exclusive license (producer keeps underlying ownership but can't sell to anyone else)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the purchase price, and is it paid upfront or as a deposit + balance on delivery?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the purchase price, and is it paid upfront or as a deposit + balance on delivery?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What publishing percentage does the producer keep on the finished song?",
+        "type": "textarea",
+        "required": false,
+        "description": "What publishing percentage does the producer keep on the finished song?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "slug": "independent-contractor-agreement",
+    "name": "Independent Contractor Agreement (General Services)",
+    "description": "Artist-protective agreement between Client and Contractor covering composition publishing, confidentiality, income royalty recoupment.",
+    "category": "Protective & General",
+    "categoryKey": "protective_and_general",
+    "image": "/images/contracts/management_business.jpg",
+    "parties": [
+      "Client",
+      "Contractor"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "confidentiality",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Flat fee, retainer, or per-session rate",
+      "Payment schedule and reimbursable-expense pre-approval"
+    ],
+    "controlFields": [
+      "Deliverables, deadlines, and included revision rounds",
+      "Term and notice period to terminate",
+      "Whether the contractor is free to work with other clients (should be yes, by default, unless real exclusivity is negotiated and paid for)"
+    ],
+    "intakeQuestions": [
+      "What specific services, deliverables, and deadlines are involved?",
+      "What's the fee structure — flat fee, retainer, or per-session?",
+      "Should the deliverables be a full work-for-hire buyout, or does the contractor keep ownership and license use to the client?",
+      "Is any exclusivity actually intended, or is the contractor free to work with others?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "— a contractor should never end up in a work-for-hire arrangement by default without understanding they're giving up all future rights to what they create."
+      },
+      {
+        "severity": "yellow",
+        "text": "independent contractor status claimed but the actual working relationship looks like employment (set hours, exclusive availability, day-to-day supervision) — this can create real legal risk for the hiring party depending on jurisdiction; flag it rather than silently drafting around it."
+      }
+    ],
+    "pdfUrl": "/contracts/independent-contractor-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Client Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter client full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Client Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Contractor Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter contractor full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Contractor Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Flat fee, retainer, or per-session rate",
+        "description": "Flat fee, retainer, or per-session rate • Payment schedule and reimbursable-expense pre-approval"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Deliverables, deadlines, and included revision rounds",
+        "description": "Deliverables, deadlines, and included revision rounds • Term and notice period to terminate • Whether the contractor is free to work with other clients (should be yes, by default, unless real exclusivity is negotiated and paid for)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What specific services, deliverables, and deadlines are involved?",
+        "type": "textarea",
+        "required": false,
+        "description": "What specific services, deliverables, and deadlines are involved?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the fee structure — flat fee, retainer, or per-session?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the fee structure — flat fee, retainer, or per-session?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Should the deliverables be a full work-for-hire buyout, or does the contractor keep own...",
+        "type": "textarea",
+        "required": false,
+        "description": "Should the deliverables be a full work-for-hire buyout, or does the contractor keep ownership and license use to the client?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "slug": "influencer-content-creator-agreement",
+    "name": "Influencer / Content Creator Agreement",
+    "description": "Artist-protective agreement between Creator and Brand covering name image likeness, exclusivity noncompete, income royalty recoupment.",
+    "category": "Brand & Content",
+    "categoryKey": "brand_and_content",
+    "image": "/images/contracts/brand_media.jpg",
+    "parties": [
+      "Creator",
+      "Brand"
+    ],
+    "rightsAffected": [
+      "name_image_likeness",
+      "exclusivity_noncompete",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Flat fee vs. performance-based (affiliate/commission) compensation",
+      "Payment schedule tied to deliverables"
+    ],
+    "controlFields": [
+      "Number and type of deliverables (posts, stories, videos) and approval/revision process",
+      "Required FTC disclosure language (#ad, #sponsored)",
+      "Category exclusivity (can't promote a competing brand for X period)"
+    ],
+    "intakeQuestions": [
+      "What deliverables are expected (# of posts, platform, format) and by when?",
+      "Is the brand asking to run the content as paid ads ('whitelisting')? If so, that needs separate, time-limited compensation.",
+      "Is there a category exclusivity requirement, and for how long?",
+      "What's the payment structure — flat fee, commission, or both?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "perpetual, unlimited paid-ad usage rights to the creator's likeness/content for a one-time flat fee — this is usually worth significantly more and should be priced separately or time-limited."
+      },
+      {
+        "severity": "yellow",
+        "text": "no FTC disclosure requirement written into the contract — legal risk for the creator, not just the brand."
+      },
+      {
+        "severity": "yellow",
+        "text": "broad exclusivity/non-compete with no time limit."
+      }
+    ],
+    "pdfUrl": "/contracts/influencer-content-creator-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Creator Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter creator full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Creator Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Brand Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter brand full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Brand Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Flat fee vs. performance-based (affiliate/commission) compensation",
+        "description": "Flat fee vs. performance-based (affiliate/commission) compensation • Payment schedule tied to deliverables"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Number and type of deliverables (posts, stories, videos) and approval/revision process",
+        "description": "Number and type of deliverables (posts, stories, videos) and approval/revision process • Required FTC disclosure language (#ad, #sponsored) • Category exclusivity (can't promote a competing brand for X period)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What deliverables are expected (# of posts, platform, format) and by when?",
+        "type": "textarea",
+        "required": false,
+        "description": "What deliverables are expected (# of posts, platform, format) and by when?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Is the brand asking to run the content as paid ads ('whitelisting')? If so, that needs ...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is the brand asking to run the content as paid ads ('whitelisting')? If so, that needs separate, time-limited compensation.",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Is there a category exclusivity requirement, and for how long?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is there a category exclusivity requirement, and for how long?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "slug": "joint-venture-publishing-agreement",
+    "name": "Joint Venture Publishing Agreement",
+    "description": "Artist-protective agreement between Publisher and Record Company covering composition publishing, income royalty recoupment, liability indemnification insurance.",
+    "category": "Songwriting & Publishing",
+    "categoryKey": "songwriting_and_publishing",
+    "image": "/images/contracts/songwriting_publishing.jpg",
+    "parties": [
+      "Publisher",
+      "Record Company"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "income_royalty_recoupment",
+      "liability_indemnification_insurance"
+    ],
+    "moneyFields": [
+      "Cash and property contributed by each partner",
+      "Percentage of net profit/loss per partner"
+    ],
+    "controlFields": [
+      "How new partners can be admitted (should require unanimous consent)",
+      "What happens on a partner's death, bankruptcy, or exit — does the JV continue?",
+      "Decision-making process for the JV's business"
+    ],
+    "intakeQuestions": [
+      "Who are all the partners, and what is each contributing (cash, catalog, distribution, services)?",
+      "What percentage of profit/loss does each partner receive?",
+      "Has the user considered forming an actual LLC for liability protection instead of an informal joint venture? (often the better artist-protective default — see the LLC Operating Agreement template)"
+    ],
+    "riskFlags": [
+      {
+        "severity": "always_attorney",
+        "text": "Joint ventures create ongoing shared liability and profit obligations — this is not a one-off contract, it's a business relationship."
+      },
+      {
+        "severity": "red",
+        "text": "no clear exit/buyout mechanism if one partner wants out or the relationship breaks down."
+      }
+    ],
+    "pdfUrl": "/contracts/joint-venture-publishing-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Publisher Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter publisher full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Publisher Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Record Company Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter record company full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Record Company Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Cash and property contributed by each partner",
+        "description": "Cash and property contributed by each partner • Percentage of net profit/loss per partner"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "How new partners can be admitted (should require unanimous consent)",
+        "description": "How new partners can be admitted (should require unanimous consent) • What happens on a partner's death, bankruptcy, or exit — does the JV continue? • Decision-making process for the JV's business"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Who are all the partners, and what is each contributing (cash, catalog, distribution, s...",
+        "type": "textarea",
+        "required": false,
+        "description": "Who are all the partners, and what is each contributing (cash, catalog, distribution, services)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What percentage of profit/loss does each partner receive?",
+        "type": "textarea",
+        "required": false,
+        "description": "What percentage of profit/loss does each partner receive?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Has the user considered forming an actual LLC for liability protection instead of an in...",
+        "type": "textarea",
+        "required": false,
+        "description": "Has the user considered forming an actual LLC for liability protection instead of an informal joint venture? (often the better artist-protective default — see the LLC Operating Agreement template)",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "slug": "llc-operating-agreement",
+    "name": "LLC Operating Agreement (Music Venture)",
+    "description": "Artist-protective agreement between Member and Member covering income royalty recoupment, liability indemnification insurance, term renewal termination.",
+    "category": "Business Formation",
+    "categoryKey": "business_formation",
+    "image": "/images/contracts/management_business.jpg",
+    "parties": [
+      "Member",
+      "Member"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment",
+      "liability_indemnification_insurance",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Capital contributions per member",
+      "Distribution schedule and priority (return of capital before profit split, etc.)"
+    ],
+    "controlFields": [
+      "Voting rights and what requires unanimous vs. majority approval",
+      "Buy-sell provisions: what happens if a member wants to leave, dies, or wants to sell their stake",
+      "Admission of new members"
+    ],
+    "intakeQuestions": [
+      "How many members, and what percentage does each hold?",
+      "Is this member-managed (all members vote on decisions) or manager-managed (one or a few run day-to-day)?",
+      "What happens if a member wants to exit, stops contributing, or the members disagree on a major decision?",
+      "What state will the LLC be formed in? (This determines filing requirements outside this document — recommend confirming with a local attorney or formation service.)"
+    ],
+    "riskFlags": [
+      {
+        "severity": "always_attorney",
+        "text": "for LLC formation documents — state-specific filing requirements and tax elections matter and are outside this skill's scope."
+      },
+      {
+        "severity": "yellow",
+        "text": "no buy-sell/exit provision — can trap members in a business relationship with no clean way out."
+      }
+    ],
+    "pdfUrl": "/contracts/llc-operating-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Member Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter member full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Member Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Member Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter member full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Member Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Capital contributions per member",
+        "description": "Capital contributions per member • Distribution schedule and priority (return of capital before profit split, etc.)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Voting rights and what requires unanimous vs. majority approval",
+        "description": "Voting rights and what requires unanimous vs. majority approval • Buy-sell provisions: what happens if a member wants to leave, dies, or wants to sell their stake • Admission of new members"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "How many members, and what percentage does each hold?",
+        "type": "textarea",
+        "required": false,
+        "description": "How many members, and what percentage does each hold?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Is this member-managed (all members vote on decisions) or manager-managed (one or a few...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this member-managed (all members vote on decisions) or manager-managed (one or a few run day-to-day)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What happens if a member wants to exit, stops contributing, or the members disagree on ...",
+        "type": "textarea",
+        "required": false,
+        "description": "What happens if a member wants to exit, stops contributing, or the members disagree on a major decision?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "slug": "merchandise-license-agreement",
+    "name": "Merchandise License Agreement",
+    "description": "Artist-protective agreement between Licensor and Licensee covering name image likeness, income royalty recoupment, term renewal termination.",
+    "category": "Licensing",
+    "categoryKey": "licensing",
+    "image": "/images/contracts/licensing_sync.jpg",
+    "parties": [
+      "Licensor",
+      "Licensee"
+    ],
+    "rightsAffected": [
+      "name_image_likeness",
+      "income_royalty_recoupment",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Royalty rate on net sales (industry range roughly 8-15%)",
+      "Advance, if any, and whether it's recoupable against royalties"
+    ],
+    "controlFields": [
+      "Product categories covered (don't grant broader categories than intended)",
+      "Approval rights over samples before production",
+      "Sell-off period after termination so the licensee isn't stuck with unsellable inventory, but also isn't selling forever"
+    ],
+    "intakeQuestions": [
+      "What product categories are covered (apparel, vinyl, posters, accessories)?",
+      "Exclusive or non-exclusive, and in what territory?",
+      "What royalty rate, and is there an advance?",
+      "Does the artist want sample-approval rights before products go into production?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no minimum sales/good-faith-efforts requirement on an exclusive license — licensee can sit on the rights without actually selling anything."
+      },
+      {
+        "severity": "yellow",
+        "text": "no sell-off period defined for after termination — creates disputes about existing inventory."
+      },
+      {
+        "severity": "green",
+        "text": "built-in quality-control/sample-approval clause protects brand integrity — keep this even if the user is eager to move fast."
+      }
+    ],
+    "pdfUrl": "/contracts/merchandise-license-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Licensor Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter licensor full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Licensor Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Licensee Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter licensee full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Licensee Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Royalty rate on net sales (industry range roughly 8-15%)",
+        "description": "Royalty rate on net sales (industry range roughly 8-15%) • Advance, if any, and whether it's recoupable against royalties"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Product categories covered (don't grant broader categories than intended)",
+        "description": "Product categories covered (don't grant broader categories than intended) • Approval rights over samples before production • Sell-off period after termination so the licensee isn't stuck with unsellable inventory, but also isn't selling forever"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What product categories are covered (apparel, vinyl, posters, accessories)?",
+        "type": "textarea",
+        "required": false,
+        "description": "What product categories are covered (apparel, vinyl, posters, accessories)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Exclusive or non-exclusive, and in what territory?",
+        "type": "textarea",
+        "required": false,
+        "description": "Exclusive or non-exclusive, and in what territory?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What royalty rate, and is there an advance?",
+        "type": "textarea",
+        "required": false,
+        "description": "What royalty rate, and is there an advance?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "slug": "music-distribution-agreement",
+    "name": "Music Distribution Agreement",
+    "description": "Artist-protective agreement between Artist and Distributor covering sound recording master, income royalty recoupment, term renewal termination.",
+    "category": "Licensing",
+    "categoryKey": "licensing",
+    "image": "/images/contracts/licensing_sync.jpg",
+    "parties": [
+      "Artist",
+      "Distributor"
+    ],
+    "rightsAffected": [
+      "sound_recording_master",
+      "income_royalty_recoupment",
+      "term_renewal_termination"
+    ],
+    "moneyFields": [
+      "Distributor's fee/revenue share percentage",
+      "Accounting frequency"
+    ],
+    "controlFields": [
+      "Exclusive vs. non-exclusive distribution rights",
+      "Takedown rights and how fast the artist can pull a release",
+      "Whether this covers one release or an ongoing catalog relationship"
+    ],
+    "intakeQuestions": [
+      "Is this for one release or an ongoing relationship covering future releases too?",
+      "What's the distributor's fee/revenue share, and how often will they pay out?",
+      "Does the artist want the ability to pull the release down quickly if needed?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "a 'distributor' asking for ownership of masters or an equity stake in the recordings — that's no longer a distribution deal, it's a label deal, and should be evaluated as one (see Artist/Label Recording Agreement)."
+      },
+      {
+        "severity": "yellow",
+        "text": "no defined accounting schedule — distributors should report and pay on a predictable cycle."
+      }
+    ],
+    "pdfUrl": "/contracts/music-distribution-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Distributor Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter distributor full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Distributor Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Distributor's fee/revenue share percentage",
+        "description": "Distributor's fee/revenue share percentage • Accounting frequency"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Exclusive vs. non-exclusive distribution rights",
+        "description": "Exclusive vs. non-exclusive distribution rights • Takedown rights and how fast the artist can pull a release • Whether this covers one release or an ongoing catalog relationship"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Is this for one release or an ongoing relationship covering future releases too?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this for one release or an ongoing relationship covering future releases too?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the distributor's fee/revenue share, and how often will they pay out?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the distributor's fee/revenue share, and how often will they pay out?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Does the artist want the ability to pull the release down quickly if needed?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the artist want the ability to pull the release down quickly if needed?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "slug": "nda-non-circumvention-agreement",
+    "name": "NDA / Non-Circumvention Agreement",
+    "description": "Artist-protective agreement between Party A and Party B covering confidentiality.",
+    "category": "Protective & General",
+    "categoryKey": "protective_and_general",
+    "image": "/images/contracts/management_business.jpg",
+    "parties": [
+      "Party A",
+      "Party B"
+    ],
+    "rightsAffected": [
+      "confidentiality"
+    ],
+    "moneyFields": [
+      "Typically no payment terms — this is a protective document, not a deal itself"
+    ],
+    "controlFields": [
+      "Duration of confidentiality (2-3 years is typical) and non-circumvention (1-2 years)",
+      "Whether this is mutual (both sides protected) or should be one-directional"
+    ],
+    "intakeQuestions": [
+      "What's actually being protected — an unreleased song, a business plan, deal terms, a contact introduction?",
+      "Is information flowing both ways (mutual) or mostly one direction (should be unilateral instead)?",
+      "Is there a specific introduction (a contact, a potential deal) that needs non-circumvention protection, and for how long?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "green",
+        "text": "signing this before sharing an unreleased track, deal terms, or a business introduction is a low-cost, high-value habit — encourage it even for casual-seeming conversations."
+      },
+      {
+        "severity": "yellow",
+        "text": "if only one party is actually disclosing sensitive information, consider whether a one-way (unilateral) version is more appropriate than mutual — ask which direction the sensitive info is flowing."
+      }
+    ],
+    "pdfUrl": "/contracts/nda-non-circumvention-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Party A Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter party a full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Party A Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Party B Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter party b full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Party B Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Typically no payment terms — this is a protective document, not a deal itself",
+        "description": "Typically no payment terms — this is a protective document, not a deal itself"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Duration of confidentiality (2-3 years is typical) and non-circumvention (1-2 years)",
+        "description": "Duration of confidentiality (2-3 years is typical) and non-circumvention (1-2 years) • Whether this is mutual (both sides protected) or should be one-directional"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's actually being protected — an unreleased song, a business plan, deal terms, a co...",
+        "type": "textarea",
+        "required": false,
+        "description": "What's actually being protected — an unreleased song, a business plan, deal terms, a contact introduction?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Is information flowing both ways (mutual) or mostly one direction (should be unilateral...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is information flowing both ways (mutual) or mostly one direction (should be unilateral instead)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Is there a specific introduction (a contact, a potential deal) that needs non-circumven...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is there a specific introduction (a contact, a potential deal) that needs non-circumvention protection, and for how long?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "16",
+    "slug": "non-exclusive-beat-license-agreement",
+    "name": "Non-Exclusive Beat License Agreement",
+    "description": "Artist-protective agreement between Producer and Artist covering composition publishing, sound recording master.",
+    "category": "Licensing",
+    "categoryKey": "licensing",
+    "image": "/images/contracts/licensing_sync.jpg",
+    "parties": [
+      "Producer",
+      "Artist"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "sound_recording_master"
+    ],
+    "moneyFields": [
+      "License fee (typically the lowest tier a producer sells)"
+    ],
+    "controlFields": [
+      "Usage caps (stream/download limits, no broadcast/sync/paid ads without upgrading)",
+      "Upgrade path to exclusive if the song starts to take off"
+    ],
+    "intakeQuestions": [
+      "What's the license fee, and what usage tier (streams, video use, no broadcast) is being purchased?",
+      "Does the artist plan to push this song commercially at scale? If so, discuss upgrading to exclusive before finalizing a release plan."
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "if the artist's song starts getting real traction, this license's usage caps can become a real problem (e.g., it wasn't licensed for broadcast or paid ads). Recommend upgrading to an exclusive license before the song is pushed commercially at scale."
+      },
+      {
+        "severity": "green",
+        "text": "clear, low-cost way to test a beat before committing to an exclusive purchase — appropriate default for early-stage work."
+      }
+    ],
+    "pdfUrl": "/contracts/non-exclusive-beat-license-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Producer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter producer full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Producer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "License fee (typically the lowest tier a producer sells)",
+        "description": "License fee (typically the lowest tier a producer sells)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Usage caps (stream/download limits, no broadcast/sync/paid ads without upgrading)",
+        "description": "Usage caps (stream/download limits, no broadcast/sync/paid ads without upgrading) • Upgrade path to exclusive if the song starts to take off"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's the license fee, and what usage tier (streams, video use, no broadcast) is being...",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the license fee, and what usage tier (streams, video use, no broadcast) is being purchased?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Does the artist plan to push this song commercially at scale? If so, discuss upgrading ...",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the artist plan to push this song commercially at scale? If so, discuss upgrading to exclusive before finalizing a release plan.",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "17",
+    "slug": "producer-composer-agreement",
+    "name": "Producer / Composer Agreement",
+    "description": "Artist-protective agreement between Producer and Artist covering sound recording master, income royalty recoupment, composition publishing.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Producer",
+      "Artist"
+    ],
+    "rightsAffected": [
+      "sound_recording_master",
+      "income_royalty_recoupment",
+      "composition_publishing"
+    ],
+    "moneyFields": [
+      "Flat fee vs. royalty points (or both)",
+      "Payment schedule (deposit, on-delivery, on-release)",
+      "Whether points are paid on net or gross, and from what revenue streams (streaming, sync, physical)"
+    ],
+    "controlFields": [
+      "Number of revisions/rounds included in the fee before extra charges apply",
+      "Delivery format and deadline",
+      "Credit requirements (liner notes, streaming metadata, video credits)"
+    ],
+    "intakeQuestions": [
+      "Is this a flat-fee work-for-hire, or does the producer/composer keep a royalty/points interest?",
+      "What's the fee, and what payment milestones trigger payment?",
+      "How many revision rounds are included before additional charges apply?",
+      "What credit does the producer/composer receive, and where (streaming, liner notes, video)?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "'full buyout, no further compensation' language when the producer expected points — clarify before signing."
+      },
+      {
+        "severity": "yellow",
+        "text": "no defined revision limit, opening the door to unlimited free rework."
+      },
+      {
+        "severity": "red",
+        "text": "producer required to warrant sample clearance without being told what samples were used."
+      }
+    ],
+    "pdfUrl": "/contracts/producer-composer-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Producer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter producer full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Producer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Flat fee vs. royalty points (or both)",
+        "description": "Flat fee vs. royalty points (or both) • Payment schedule (deposit, on-delivery, on-release) • Whether points are paid on net or gross, and from what revenue streams (streaming, sync, physical)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Number of revisions/rounds included in the fee before extra charges apply",
+        "description": "Number of revisions/rounds included in the fee before extra charges apply • Delivery format and deadline • Credit requirements (liner notes, streaming metadata, video credits)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Is this a flat-fee work-for-hire, or does the producer/composer keep a royalty/points i...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this a flat-fee work-for-hire, or does the producer/composer keep a royalty/points interest?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the fee, and what payment milestones trigger payment?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the fee, and what payment milestones trigger payment?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "How many revision rounds are included before additional charges apply?",
+        "type": "textarea",
+        "required": false,
+        "description": "How many revision rounds are included before additional charges apply?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "18",
+    "slug": "producer-royalties-agreement",
+    "name": "Producer Royalties Agreement",
+    "description": "Artist-protective agreement between Producer and Artist covering income royalty recoupment.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Producer",
+      "Artist"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Royalty rate (points), typically 2-5% of net receipts for a non-featured producer",
+      "Whether points are 'all-in' (paid from the artist's royalty) or paid on top by the label",
+      "Recoupment: are producer points subject to recoupment of the artist's advance, or paid from first dollar?"
+    ],
+    "controlFields": [
+      "Accounting frequency (quarterly/semi-annual) and statement/audit rights",
+      "Credit requirements",
+      "What happens to points if the track is remixed, re-released, or used in a compilation"
+    ],
+    "intakeQuestions": [
+      "What point rate did the producer and artist/label agree to?",
+      "Are the points 'all-in' (from the artist's share) or paid separately by the label?",
+      "How often will royalty statements be sent, and does the producer want audit rights?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no defined accounting schedule or audit right — producer has no way to verify they're being paid correctly."
+      },
+      {
+        "severity": "yellow",
+        "text": "points defined as 'all-in' without the producer understanding that means splitting the artist's own royalty, not extra money from the label."
+      }
+    ],
+    "pdfUrl": "/contracts/producer-royalties-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Producer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter producer full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Producer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Royalty rate (points), typically 2-5% of net receipts for a non-featured producer",
+        "description": "Royalty rate (points), typically 2-5% of net receipts for a non-featured producer • Whether points are 'all-in' (paid from the artist's royalty) or paid on top by the label • Recoupment: are producer points subject to recoupment of the artist's advance, or paid from first dollar?"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Accounting frequency (quarterly/semi-annual) and statement/audit rights",
+        "description": "Accounting frequency (quarterly/semi-annual) and statement/audit rights • Credit requirements • What happens to points if the track is remixed, re-released, or used in a compilation"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What point rate did the producer and artist/label agree to?",
+        "type": "textarea",
+        "required": false,
+        "description": "What point rate did the producer and artist/label agree to?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Are the points 'all-in' (from the artist's share) or paid separately by the label?",
+        "type": "textarea",
+        "required": false,
+        "description": "Are the points 'all-in' (from the artist's share) or paid separately by the label?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "How often will royalty statements be sent, and does the producer want audit rights?",
+        "type": "textarea",
+        "required": false,
+        "description": "How often will royalty statements be sent, and does the producer want audit rights?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "19",
+    "slug": "production-agreement",
+    "name": "Production Agreement (Producer / Production Company)",
+    "description": "Artist-protective agreement between Artist and Production Company covering sound recording master, term renewal termination, income royalty recoupment.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Artist",
+      "Production Company"
+    ],
+    "rightsAffected": [
+      "sound_recording_master",
+      "term_renewal_termination",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Recording budget and who fronts it",
+      "Recoupment of production costs from future deals",
+      "Producer's percentage of any deal secured (development/shopping fee)"
+    ],
+    "controlFields": [
+      "Exclusivity during the development term",
+      "Term length and what happens if no deal is secured",
+      "Approval rights over which labels/deals the artist can accept"
+    ],
+    "intakeQuestions": [
+      "Is the goal to get shopped to a label, self-release, or both?",
+      "Who is funding the recording — the production company, the artist, or split?",
+      "If a label deal is secured, what percentage or role does the production company keep?",
+      "What's the outside date — if no deal happens by [date], do all rights revert to the artist?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "production company takes perpetual master ownership plus a large cut of any future label deal, with no time limit on the exclusivity."
+      },
+      {
+        "severity": "yellow",
+        "text": "vague 'reasonable efforts' shopping obligation with no deadline — artist can be locked up indefinitely with no deal materializing."
+      }
+    ],
+    "pdfUrl": "/contracts/production-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Production Company Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter production company full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Production Company Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Recording budget and who fronts it",
+        "description": "Recording budget and who fronts it • Recoupment of production costs from future deals • Producer's percentage of any deal secured (development/shopping fee)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Exclusivity during the development term",
+        "description": "Exclusivity during the development term • Term length and what happens if no deal is secured • Approval rights over which labels/deals the artist can accept"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Is the goal to get shopped to a label, self-release, or both?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is the goal to get shopped to a label, self-release, or both?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Who is funding the recording — the production company, the artist, or split?",
+        "type": "textarea",
+        "required": false,
+        "description": "Who is funding the recording — the production company, the artist, or split?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "If a label deal is secured, what percentage or role does the production company keep?",
+        "type": "textarea",
+        "required": false,
+        "description": "If a label deal is secured, what percentage or role does the production company keep?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "20",
+    "slug": "songwriter-collaboration-agreement",
+    "name": "Songwriter Collaboration Agreement",
+    "description": "Artist-protective agreement between Writer A and Writer B covering composition publishing, approvals creative control.",
+    "category": "Songwriting & Publishing",
+    "categoryKey": "songwriting_and_publishing",
+    "image": "/images/contracts/songwriting_publishing.jpg",
+    "parties": [
+      "Writer A",
+      "Writer B"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "approvals_creative_control"
+    ],
+    "moneyFields": [
+      "Ownership percentage per writer",
+      "Who administers/collects (self, publisher, PRO) and how collected money is distributed"
+    ],
+    "controlFields": [
+      "Approval rights for licensing the song (samples, sync, cover versions) — unanimous or majority?",
+      "What happens if one writer wants to license the song and another objects"
+    ],
+    "intakeQuestions": [
+      "What are the agreed percentage splits between writers?",
+      "Should any single writer be able to approve licenses on their own for their share, or does everyone need to agree?",
+      "Is a formal split sheet also needed for PRO registration? (recommend yes)"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no default rule for what happens if writers can't agree on a license request — can freeze the song indefinitely."
+      },
+      {
+        "severity": "green",
+        "text": "simple percentage splits with each writer independently able to license their own share (standard and artist-friendly) if that's the intent — confirm it's actually wanted."
+      }
+    ],
+    "pdfUrl": "/contracts/songwriter-collaboration-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Writer A Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter writer a full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Writer A Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Writer B Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter writer b full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Writer B Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Ownership percentage per writer",
+        "description": "Ownership percentage per writer • Who administers/collects (self, publisher, PRO) and how collected money is distributed"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Approval rights for licensing the song (samples, sync, cover versions) — unanimous or majority?",
+        "description": "Approval rights for licensing the song (samples, sync, cover versions) — unanimous or majority? • What happens if one writer wants to license the song and another objects"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What are the agreed percentage splits between writers?",
+        "type": "textarea",
+        "required": false,
+        "description": "What are the agreed percentage splits between writers?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Should any single writer be able to approve licenses on their own for their share, or d...",
+        "type": "textarea",
+        "required": false,
+        "description": "Should any single writer be able to approve licenses on their own for their share, or does everyone need to agree?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Is a formal split sheet also needed for PRO registration? (recommend yes)",
+        "type": "textarea",
+        "required": false,
+        "description": "Is a formal split sheet also needed for PRO registration? (recommend yes)",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "21",
+    "slug": "songwriter-split-sheet",
+    "name": "Songwriter Split Sheet (Detailed / PRO-Registration)",
+    "description": "Artist-protective agreement between Writer and Co-Writer covering composition publishing.",
+    "category": "Songwriting & Publishing",
+    "categoryKey": "songwriting_and_publishing",
+    "image": "/images/contracts/songwriting_publishing.jpg",
+    "parties": [
+      "Writer",
+      "Co-Writer"
+    ],
+    "rightsAffected": [
+      "composition_publishing"
+    ],
+    "moneyFields": [
+      "No payment terms — this document captures PRO-registration data alongside ownership percentages."
+    ],
+    "controlFields": [
+      "Sample disclosure required.",
+      "SSN field in the source template should generally be omitted or collected through a separate secure channel."
+    ],
+    "intakeQuestions": [
+      "Song title, session date(s), recording artist, and label?",
+      "For each writer: legal name, publishing company (if any), PRO affiliation, and lyrics/music percentage split?",
+      "Does any writer already have a publisher entitled to a percentage?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "Total ownership percentages across all writers do not sum to 100%."
+      },
+      {
+        "severity": "yellow",
+        "text": "A writer's publishing percentage is not clarified as carved-out-of vs. in-addition-to their writer's share."
+      },
+      {
+        "severity": "yellow",
+        "text": "Privacy flag: full Social Security Numbers should not be embedded in a document that will be widely shared; recommend collecting tax ID separately."
+      }
+    ],
+    "pdfUrl": "/contracts/songwriter-split-sheet.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Writer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter writer full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Writer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Co-Writer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter co-writer full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Co-Writer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "No payment terms — this document captures PRO-registration data alongside ownership percentages.",
+        "description": "No payment terms — this document captures PRO-registration data alongside ownership percentages."
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Sample disclosure required.",
+        "description": "Sample disclosure required. • SSN field in the source template should generally be omitted or collected through a separate secure channel."
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Song title, session date(s), recording artist, and label?",
+        "type": "textarea",
+        "required": false,
+        "description": "Song title, session date(s), recording artist, and label?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "For each writer: legal name, publishing company (if any), PRO affiliation, and lyrics/m...",
+        "type": "textarea",
+        "required": false,
+        "description": "For each writer: legal name, publishing company (if any), PRO affiliation, and lyrics/music percentage split?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Does any writer already have a publisher entitled to a percentage?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does any writer already have a publisher entitled to a percentage?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "22",
+    "slug": "split-sheet",
+    "name": "Split Sheet",
+    "description": "Artist-protective agreement between Writer and Co-Writer covering composition publishing.",
+    "category": "Songwriting & Publishing",
+    "categoryKey": "songwriting_and_publishing",
+    "image": "/images/contracts/songwriting_publishing.jpg",
+    "parties": [
+      "Writer",
+      "Co-Writer"
+    ],
+    "rightsAffected": [
+      "composition_publishing"
+    ],
+    "moneyFields": [
+      "No payment terms — this document only allocates ownership percentages."
+    ],
+    "controlFields": [
+      "Sample/interpolation disclosure required before finalizing.",
+      "Each writer must sign; no partial execution."
+    ],
+    "intakeQuestions": [
+      "Song title and session date?",
+      "Full legal names and percentage for every contributor?",
+      "Does the composition contain any sample, interpolation, or replay?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "Percentages do not sum to 100% — verify math before finalizing."
+      },
+      {
+        "severity": "yellow",
+        "text": "A beatmaker paid under a separate license is listed as a co-writer without confirming the license grants a composition percentage."
+      },
+      {
+        "severity": "green",
+        "text": "Prompt splits documentation right after a session is the single best low-cost habit for avoiding future disputes."
+      }
+    ],
+    "pdfUrl": "/contracts/split-sheet.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Writer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter writer full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Writer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Co-Writer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter co-writer full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Co-Writer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "No payment terms — this document only allocates ownership percentages.",
+        "description": "No payment terms — this document only allocates ownership percentages."
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Sample/interpolation disclosure required before finalizing.",
+        "description": "Sample/interpolation disclosure required before finalizing. • Each writer must sign; no partial execution."
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Song title and session date?",
+        "type": "textarea",
+        "required": false,
+        "description": "Song title and session date?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Full legal names and percentage for every contributor?",
+        "type": "textarea",
+        "required": false,
+        "description": "Full legal names and percentage for every contributor?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Does the composition contain any sample, interpolation, or replay?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the composition contain any sample, interpolation, or replay?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "23",
+    "slug": "studio-time-agreement",
+    "name": "Studio Time Agreement",
+    "description": "Artist-protective agreement between Client and Studio covering sound recording master, income royalty recoupment.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Client",
+      "Studio"
+    ],
+    "rightsAffected": [
+      "sound_recording_master",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Hourly or block rate, deposit, and payment due timing",
+      "Overtime rate if sessions run long"
+    ],
+    "controlFields": [
+      "Cancellation/no-show/late policy and any fees",
+      "File delivery format and timeline after the session",
+      "Studio's right to use session as demo reel/portfolio (should require artist consent)"
+    ],
+    "intakeQuestions": [
+      "How many hours/sessions are booked, and at what rate?",
+      "Is an engineer/producer included, and do they expect any royalty interest beyond the hourly rate?",
+      "What's the cancellation/no-show policy?",
+      "How and when will final files be delivered?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "studio claims any ownership interest in the recordings by default — should be an explicit, separate negotiation (see Producer Royalties Agreement), not baked into a simple rental."
+      },
+      {
+        "severity": "green",
+        "text": "clear cancellation policy protects both sides."
+      }
+    ],
+    "pdfUrl": "/contracts/studio-time-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Client Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter client full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Client Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Studio Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter studio full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Studio Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Hourly or block rate, deposit, and payment due timing",
+        "description": "Hourly or block rate, deposit, and payment due timing • Overtime rate if sessions run long"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Cancellation/no-show/late policy and any fees",
+        "description": "Cancellation/no-show/late policy and any fees • File delivery format and timeline after the session • Studio's right to use session as demo reel/portfolio (should require artist consent)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "How many hours/sessions are booked, and at what rate?",
+        "type": "textarea",
+        "required": false,
+        "description": "How many hours/sessions are booked, and at what rate?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Is an engineer/producer included, and do they expect any royalty interest beyond the ho...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is an engineer/producer included, and do they expect any royalty interest beyond the hourly rate?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What's the cancellation/no-show policy?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the cancellation/no-show policy?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "24",
+    "slug": "sync-master-use-license-agreement",
+    "name": "Sync / Master Use License Agreement",
+    "description": "Artist-protective agreement between Licensor and Licensee covering composition publishing, sound recording master, income royalty recoupment.",
+    "category": "Licensing",
+    "categoryKey": "licensing",
+    "image": "/images/contracts/licensing_sync.jpg",
+    "parties": [
+      "Licensor",
+      "Licensee"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "sound_recording_master",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Sync fee (flat, one-time is typical) and whether it covers both master and publishing or just one",
+      "Back-end royalties (if the project generates ongoing revenue, e.g., a TV show in syndication)"
+    ],
+    "controlFields": [
+      "Approval rights over how the music is used (contextual approval — e.g., not paired with content the artist finds objectionable)",
+      "Credit requirements"
+    ],
+    "intakeQuestions": [
+      "What specific project, episode/scene, or campaign is this for?",
+      "What media and territory does the licensee need (broadcast, streaming, social, paid ads, worldwide vs. one country)?",
+      "Is this a flat fee, or does the artist want a share of backend revenue (e.g., ad revenue on a viral campaign)?",
+      "Does the artist have any restrictions on context (e.g., not political ads, not competitor brands)?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "'in perpetuity, throughout the universe, all media' grant for a flat one-time fee with no cap on how the music can be reused later (sequels, spin-offs, ads)."
+      },
+      {
+        "severity": "yellow",
+        "text": "no most-favored-nations clause when both the master and publishing sides need separate approval — one side could undercut the other's rate."
+      }
+    ],
+    "pdfUrl": "/contracts/sync-master-use-license-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Licensor Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter licensor full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Licensor Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Licensee Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter licensee full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Licensee Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Sync fee (flat, one-time is typical) and whether it covers both master and publishing or just one",
+        "description": "Sync fee (flat, one-time is typical) and whether it covers both master and publishing or just one • Back-end royalties (if the project generates ongoing revenue, e.g., a TV show in syndication)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Approval rights over how the music is used (contextual approval — e.g., not paired with content the artist finds objectionable)",
+        "description": "Approval rights over how the music is used (contextual approval — e.g., not paired with content the artist finds objectionable) • Credit requirements"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What specific project, episode/scene, or campaign is this for?",
+        "type": "textarea",
+        "required": false,
+        "description": "What specific project, episode/scene, or campaign is this for?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What media and territory does the licensee need (broadcast, streaming, social, paid ads...",
+        "type": "textarea",
+        "required": false,
+        "description": "What media and territory does the licensee need (broadcast, streaming, social, paid ads, worldwide vs. one country)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Is this a flat fee, or does the artist want a share of backend revenue (e.g., ad revenu...",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this a flat fee, or does the artist want a share of backend revenue (e.g., ad revenue on a viral campaign)?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "25",
+    "slug": "talent-likeness-release-form",
+    "name": "Talent / Likeness Release Form",
+    "description": "Artist-protective agreement between Talent and Producer/Company covering name image likeness.",
+    "category": "Release Forms",
+    "categoryKey": "release_forms",
+    "image": "/images/contracts/brand_media.jpg",
+    "parties": [
+      "Talent",
+      "Producer/Company"
+    ],
+    "rightsAffected": [
+      "name_image_likeness"
+    ],
+    "moneyFields": [
+      "Flat fee, if any, or confirmation this is unpaid/for exposure (flag if unpaid and commercial use is broad)"
+    ],
+    "controlFields": [
+      "Whether the talent can revoke consent, and any context restrictions (e.g., not for political or competing-brand use)"
+    ],
+    "intakeQuestions": [
+      "What specific project/use is this release for?",
+      "Is there compensation, and is it a flat fee or ongoing?",
+      "Should the release be limited to this project, or does the user intend broader use?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "red",
+        "text": "perpetual, worldwide, all-media likeness release for free or a small flat fee with no context restriction."
+      },
+      {
+        "severity": "yellow",
+        "text": "no expiration or defined project scope — release could be reused for unrelated future projects."
+      }
+    ],
+    "pdfUrl": "/contracts/talent-likeness-release-form.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Talent Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter talent full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Talent Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Producer/Company Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter producer/company full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Producer/Company Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Flat fee, if any, or confirmation this is unpaid/for exposure (flag if unpaid and commercial use is broad)",
+        "description": "Flat fee, if any, or confirmation this is unpaid/for exposure (flag if unpaid and commercial use is broad)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Whether the talent can revoke consent, and any context restrictions (e.g., not for political or competing-brand use)",
+        "description": "Whether the talent can revoke consent, and any context restrictions (e.g., not for political or competing-brand use)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What specific project/use is this release for?",
+        "type": "textarea",
+        "required": false,
+        "description": "What specific project/use is this release for?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Is there compensation, and is it a flat fee or ongoing?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is there compensation, and is it a flat fee or ongoing?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Should the release be limited to this project, or does the user intend broader use?",
+        "type": "textarea",
+        "required": false,
+        "description": "Should the release be limited to this project, or does the user intend broader use?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "26",
+    "slug": "talent-producer-agreement",
+    "name": "Talent / Producer Agreement",
+    "description": "Artist-protective agreement between Talent and Producer covering sound recording master, income royalty recoupment.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Talent",
+      "Producer"
+    ],
+    "rightsAffected": [
+      "sound_recording_master",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Fee structure and payment schedule",
+      "Whether any royalty/backend applies"
+    ],
+    "controlFields": [
+      "Deliverables, deadlines, and revision rounds",
+      "Credit"
+    ],
+    "intakeQuestions": [
+      "What exactly is the talent being engaged to do, and what's the deliverable?",
+      "Is this work-for-hire, or does the talent keep any rights/royalty in the result?",
+      "What's the fee and payment schedule?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "ownership of the resulting work not clearly stated — always define this explicitly."
+      }
+    ],
+    "pdfUrl": "/contracts/talent-producer-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Talent Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter talent full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Talent Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Producer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter producer full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Producer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Fee structure and payment schedule",
+        "description": "Fee structure and payment schedule • Whether any royalty/backend applies"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Deliverables, deadlines, and revision rounds",
+        "description": "Deliverables, deadlines, and revision rounds • Credit"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What exactly is the talent being engaged to do, and what's the deliverable?",
+        "type": "textarea",
+        "required": false,
+        "description": "What exactly is the talent being engaged to do, and what's the deliverable?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Is this work-for-hire, or does the talent keep any rights/royalty in the result?",
+        "type": "textarea",
+        "required": false,
+        "description": "Is this work-for-hire, or does the talent keep any rights/royalty in the result?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What's the fee and payment schedule?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the fee and payment schedule?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "27",
+    "slug": "venue-performance-agreement",
+    "name": "Venue Performance Agreement",
+    "description": "Artist-protective agreement between Artist and Venue covering income royalty recoupment, liability indemnification insurance.",
+    "category": "Live Performance & Venue",
+    "categoryKey": "live_performance_and_venue",
+    "image": "/images/contracts/live_booking.jpg",
+    "parties": [
+      "Artist",
+      "Venue"
+    ],
+    "rightsAffected": [
+      "income_royalty_recoupment",
+      "liability_indemnification_insurance"
+    ],
+    "moneyFields": [
+      "Fee structure (flat, door split, or bar minimum)",
+      "Deposit and cancellation/refund policy"
+    ],
+    "controlFields": [
+      "Load-in/soundcheck/performance times",
+      "Who provides sound/lighting equipment and staff",
+      "Liability and insurance responsibility for equipment and injury"
+    ],
+    "intakeQuestions": [
+      "What's the date, load-in/set times, and total fee structure?",
+      "Who's providing sound and lighting — the venue or the artist?",
+      "What's the cancellation policy for weather, illness, or low ticket sales?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no clear liability/insurance allocation — artist could be on the hook for venue equipment damage or injury claims."
+      },
+      {
+        "severity": "yellow",
+        "text": "vague cancellation terms with no defined refund of deposit."
+      }
+    ],
+    "pdfUrl": "/contracts/venue-performance-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Artist Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter artist full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Artist Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Venue Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter venue full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Venue Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Fee structure (flat, door split, or bar minimum)",
+        "description": "Fee structure (flat, door split, or bar minimum) • Deposit and cancellation/refund policy"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Load-in/soundcheck/performance times",
+        "description": "Load-in/soundcheck/performance times • Who provides sound/lighting equipment and staff • Liability and insurance responsibility for equipment and injury"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's the date, load-in/set times, and total fee structure?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the date, load-in/set times, and total fee structure?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Who's providing sound and lighting — the venue or the artist?",
+        "type": "textarea",
+        "required": false,
+        "description": "Who's providing sound and lighting — the venue or the artist?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "What's the cancellation policy for weather, illness, or low ticket sales?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the cancellation policy for weather, illness, or low ticket sales?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "28",
+    "slug": "venue-rental-contract",
+    "name": "Venue Rental Contract",
+    "description": "Artist-protective agreement between Renter and Venue Owner covering liability indemnification insurance, income royalty recoupment.",
+    "category": "Live Performance & Venue",
+    "categoryKey": "live_performance_and_venue",
+    "image": "/images/contracts/live_booking.jpg",
+    "parties": [
+      "Renter",
+      "Venue Owner"
+    ],
+    "rightsAffected": [
+      "liability_indemnification_insurance",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Rental fee, deposit, and payment schedule",
+      "Additional costs (security, cleaning, overtime hours)"
+    ],
+    "controlFields": [
+      "Set-up/breakdown windows, capacity limits, and permitted activities (alcohol, filming, ticketing)",
+      "Insurance requirements (event insurance, certificate of insurance naming the venue)",
+      "Damage deposit refund conditions"
+    ],
+    "intakeQuestions": [
+      "What are the exact dates/times needed, including setup and breakdown?",
+      "What's the rental fee, deposit, and what does the deposit cover/how is it refunded?",
+      "Does the renter need to provide a certificate of insurance?",
+      "What activities need to be explicitly permitted (alcohol service, filming, ticket sales)?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no cap on additional/overtime fees — can balloon the cost after the event."
+      },
+      {
+        "severity": "yellow",
+        "text": "insurance requirement not specified — confirm what coverage and limits the venue requires before signing."
+      }
+    ],
+    "pdfUrl": "/contracts/venue-rental-contract.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Renter Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter renter full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Renter Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Venue Owner Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter venue owner full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Venue Owner Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Rental fee, deposit, and payment schedule",
+        "description": "Rental fee, deposit, and payment schedule • Additional costs (security, cleaning, overtime hours)"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Set-up/breakdown windows, capacity limits, and permitted activities (alcohol, filming, ticketing)",
+        "description": "Set-up/breakdown windows, capacity limits, and permitted activities (alcohol, filming, ticketing) • Insurance requirements (event insurance, certificate of insurance naming the venue) • Damage deposit refund conditions"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What are the exact dates/times needed, including setup and breakdown?",
+        "type": "textarea",
+        "required": false,
+        "description": "What are the exact dates/times needed, including setup and breakdown?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's the rental fee, deposit, and what does the deposit cover/how is it refunded?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the rental fee, deposit, and what does the deposit cover/how is it refunded?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Does the renter need to provide a certificate of insurance?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the renter need to provide a certificate of insurance?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "29",
+    "slug": "videographer-photographer-release",
+    "name": "Videographer / Photographer Release",
+    "description": "Artist-protective agreement between Subject and Photographer/Videographer covering name image likeness, sound recording master.",
+    "category": "Release Forms",
+    "categoryKey": "release_forms",
+    "image": "/images/contracts/brand_media.jpg",
+    "parties": [
+      "Subject",
+      "Photographer/Videographer"
+    ],
+    "rightsAffected": [
+      "name_image_likeness",
+      "sound_recording_master"
+    ],
+    "moneyFields": [
+      "Flat fee, if any, for the shoot"
+    ],
+    "controlFields": [
+      "Can the subject request approval before public use of specific images?",
+      "Credit requirements for the photographer/videographer"
+    ],
+    "intakeQuestions": [
+      "What's the shoot for (music video, promo photos, behind-the-scenes)?",
+      "Does the artist need approval rights before images/footage are used publicly?",
+      "Can the photographer/videographer license these to others, or is use limited to this project and the artist's own promo?"
+    ],
+    "riskFlags": [
+      {
+        "severity": "yellow",
+        "text": "no license-back to the subject — artist should always retain the right to use their own photos/video for promo."
+      },
+      {
+        "severity": "yellow",
+        "text": "creator granted rights to sell/license images to third parties without artist approval, when that wasn't the intent."
+      }
+    ],
+    "pdfUrl": "/contracts/videographer-photographer-release.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Subject Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter subject full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Subject Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Photographer/Videographer Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter photographer/videographer full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Photographer/Videographer Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Flat fee, if any, for the shoot",
+        "description": "Flat fee, if any, for the shoot"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Can the subject request approval before public use of specific images?",
+        "description": "Can the subject request approval before public use of specific images? • Credit requirements for the photographer/videographer"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "What's the shoot for (music video, promo photos, behind-the-scenes)?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's the shoot for (music video, promo photos, behind-the-scenes)?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "Does the artist need approval rights before images/footage are used publicly?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the artist need approval rights before images/footage are used publicly?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Can the photographer/videographer license these to others, or is use limited to this pr...",
+        "type": "textarea",
+        "required": false,
+        "description": "Can the photographer/videographer license these to others, or is use limited to this project and the artist's own promo?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  },
+  {
+    "id": "30",
+    "slug": "work-for-hire-agreement",
+    "name": "Work-for-Hire Agreement",
+    "description": "Artist-protective agreement between Hiring Party and Contractor covering composition publishing, sound recording master, income royalty recoupment.",
+    "category": "Recording & Production",
+    "categoryKey": "recording_and_production",
+    "image": "/images/contracts/recording_production.jpg",
+    "parties": [
+      "Hiring Party",
+      "Contractor"
+    ],
+    "rightsAffected": [
+      "composition_publishing",
+      "sound_recording_master",
+      "income_royalty_recoupment"
+    ],
+    "moneyFields": [
+      "Flat fee (work-for-hire is almost always a one-time buyout, not royalty-bearing)",
+      "Payment schedule tied to delivery/milestones"
+    ],
+    "controlFields": [
+      "Delivery deadline and format",
+      "Revision rounds included",
+      "Credit, if any (work-for-hire doesn't guarantee credit unless stated)"
+    ],
+    "intakeQuestions": [
+      "Which side is the user on — the hiring party or the person being hired?",
+      "What's being created, and what's the flat fee?",
+      "Does the contractor want any credit, even though this is a full buyout?",
+      "Is the contractor fully aware this gives up all future royalty/ownership interest? (if unsure, flag for attorney review before finalizing)"
+    ],
+    "riskFlags": [
+      {
+        "severity": "always_attorney",
+        "text": "when a substantial or potentially high-value work is being fully bought out for a flat fee — make sure the contractor actually intends to give up all future royalty/backend interest."
+      },
+      {
+        "severity": "yellow",
+        "text": "no credit provision even though the contractor expected one — add explicit credit language if desired."
+      }
+    ],
+    "pdfUrl": "/contracts/work-for-hire-agreement.pdf",
+    "fields": [
+      {
+        "id": "effective_date",
+        "name": "effective_date",
+        "label": "Effective Date",
+        "type": "date",
+        "required": false,
+        "description": "Date this agreement takes effect"
+      },
+      {
+        "id": "party_1_name",
+        "name": "party_1_name",
+        "label": "Hiring Party Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter hiring party full name or entity"
+      },
+      {
+        "id": "party_1_email",
+        "name": "party_1_email",
+        "label": "Hiring Party Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "party_2_name",
+        "name": "party_2_name",
+        "label": "Contractor Legal Name",
+        "type": "text",
+        "required": false,
+        "placeholder": "Enter contractor full name or entity"
+      },
+      {
+        "id": "party_2_email",
+        "name": "party_2_email",
+        "label": "Contractor Email",
+        "type": "email",
+        "required": false,
+        "placeholder": "email@example.com"
+      },
+      {
+        "id": "project_title",
+        "name": "project_title",
+        "label": "Project, Song, Event, or Scope",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., Single release, tour date, album production"
+      },
+      {
+        "id": "compensation_terms",
+        "name": "compensation_terms",
+        "label": "Compensation / Fee / Royalty Split",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Flat fee (work-for-hire is almost always a one-time buyout, not royalty-bearing)",
+        "description": "Flat fee (work-for-hire is almost always a one-time buyout, not royalty-bearing) • Payment schedule tied to delivery/milestones"
+      },
+      {
+        "id": "term_and_territory",
+        "name": "term_and_territory",
+        "label": "Term, Duration & Territory",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., 2 years, Worldwide"
+      },
+      {
+        "id": "control_and_approvals",
+        "name": "control_and_approvals",
+        "label": "Rights, Approvals & Special Terms",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "Delivery deadline and format",
+        "description": "Delivery deadline and format • Revision rounds included • Credit, if any (work-for-hire doesn't guarantee credit unless stated)"
+      },
+      {
+        "id": "governing_law",
+        "name": "governing_law",
+        "label": "Governing Law (State)",
+        "type": "text",
+        "required": false,
+        "placeholder": "e.g., California, New York, Georgia, Tennessee"
+      },
+      {
+        "id": "deal_detail_1",
+        "name": "deal_detail_1",
+        "label": "Which side is the user on — the hiring party or the person being hired?",
+        "type": "textarea",
+        "required": false,
+        "description": "Which side is the user on — the hiring party or the person being hired?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_2",
+        "name": "deal_detail_2",
+        "label": "What's being created, and what's the flat fee?",
+        "type": "textarea",
+        "required": false,
+        "description": "What's being created, and what's the flat fee?",
+        "placeholder": "Enter your preferred deal terms..."
+      },
+      {
+        "id": "deal_detail_3",
+        "name": "deal_detail_3",
+        "label": "Does the contractor want any credit, even though this is a full buyout?",
+        "type": "textarea",
+        "required": false,
+        "description": "Does the contractor want any credit, even though this is a full buyout?",
+        "placeholder": "Enter your preferred deal terms..."
+      }
+    ]
+  }
+]

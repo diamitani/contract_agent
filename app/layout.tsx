@@ -1,26 +1,23 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { Toaster } from "@/components/ui/toaster"
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-serif",
-  weight: ["400", "500", "600", "700", "800", "900"],
-})
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500", "700"],
-})
+import { FirebaseProvider } from "@/lib/firebase/provider"
 
 export const metadata: Metadata = {
-  title: "Rostr Contracts — Powered by Artispreneur",
+  title: "ArtispreneurContracts — Powered by Artispreneur",
   description:
-    "AI-powered contract agent for the music industry. Generate, review, and sign professional contracts in minutes — built for independent artists, producers, and managers.",
+    "AI-powered music contract agent with 30 industry templates, contract risk review, cloud vault, and built-in e-signature sending — powered by Artispreneur.",
+  icons: {
+    icon: "/assets/aistudio/artispreneur-logo_810f79e5.png",
+    apple: "/assets/aistudio/artispreneur-logo_810f79e5.png",
+  },
+  openGraph: {
+    title: "ArtispreneurContracts — Powered by Artispreneur",
+    description:
+      "Generate, review, and e-sign 30 vetted music industry contracts in minutes — built for independent artists, producers, songwriters, and managers.",
+  },
 }
 
 export default function RootLayout({
@@ -28,12 +25,19 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark">
-      <body
-        className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} font-sans antialiased`}
-        style={{ backgroundColor: "#050505" }}
-      >
-        {children}
-        <Toaster />
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-sans antialiased bg-[#050505] text-[#FAFAFA]">
+        <FirebaseProvider>
+          {children}
+          <Toaster />
+        </FirebaseProvider>
         <Analytics />
       </body>
     </html>
