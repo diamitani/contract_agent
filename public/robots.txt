@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /checkout/
+Disallow: /dashboard
+Disallow: /files/
+Disallow: /generate
+Disallow: /payment/
+Disallow: /sign/
+
+Sitemap: https://contracts.artispreneur.com/sitemap.xml
