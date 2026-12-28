@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type React from "react"
 import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
@@ -39,6 +40,8 @@ export default function RootLayout({
           <Toaster />
         </FirebaseProvider>
         <Analytics />
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-GE8HM4V772" strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GE8HM4V772');`}</Script>
       </body>
     </html>
   )
