@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ExternalLink, Loader2 } from "lucide-react"
+import { authHeaders } from "@/lib/billing/client"
 
 export function StripePortalButton() {
   const [loading, setLoading] = useState(false)
@@ -15,7 +16,7 @@ export function StripePortalButton() {
     try {
       const res = await fetch("/api/create-portal-session", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ returnUrl: window.location.href }),
       })
 
@@ -41,7 +42,7 @@ export function StripePortalButton() {
         variant="outline"
         onClick={handlePortal}
         disabled={loading}
-        className="border-border hover:bg-secondary"
+        className="border-white/15 bg-transparent text-white hover:bg-white/10 text-xs h-10"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 mr-1 animate-spin" />

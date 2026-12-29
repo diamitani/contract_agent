@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react"
 import { Header } from "@/components/header"
+import { StripePortalButton } from "@/components/stripe-portal-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -238,6 +239,7 @@ export default function DashboardPage() {
                 >
                   <Link href="/auth/sign-up">Guided Arsenal Setup</Link>
                 </Button>
+                <StripePortalButton />
               </div>
             </div>
 
