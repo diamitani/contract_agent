@@ -5,10 +5,11 @@ import { useParams, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { loadStripe } from "@stripe/stripe-js"
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js"
-import { ArrowLeft, Check, Loader2, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowLeft, Check, Loader2, ShieldCheck } from "lucide-react"
 import { Header } from "@/components/header"
 import { Button } from "@/components/ui/button"
 import { useFirebase } from "@/lib/firebase/provider"
+import { authHeaders } from "@/lib/billing/client"
 
 const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ""
 const stripePromise = stripeKey ? loadStripe(stripeKey) : null
@@ -45,7 +46,7 @@ export default function CheckoutPage() {
   const params = useParams<{ plan: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user } = useFirebase()
+  const { user, authReady, signInWithGoogle } = useFirebase()
 
   const plan = params?.plan as "per_contract" | "unlimited"
   const contractSlug = searchParams.get("contract")
@@ -53,32 +54,25 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(true)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
-  const [stripeUnavailable, setStripeUnavailable] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const createCheckoutSession = useCallback(async () => {
     if (!stripeKey) {
-      setStripeUnavailable(true)
+      setError("Payments are not available right now.")
       setLoading(false)
       return
     }
     try {
       const res = await fetch("/api/create-checkout-session", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({
           productType: plan,
           contractSlug,
         }),
       })
       const data = await res.json()
-      if (!res.ok) {
-        if (res.status === 503 || String(data.error || "").toLowerCase().includes("stripe")) {
-          setStripeUnavailable(true)
-          return
-        }
-        throw new Error(data.error || "Unable to initialize Stripe checkout.")
-      }
+      if (!res.ok) throw new Error(data.error || "Unable to start checkout.")
       setClientSecret(data.clientSecret)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to initialize checkout.")
@@ -92,8 +86,14 @@ export default function CheckoutPage() {
       router.push("/pricing")
       return
     }
+    if (!authReady) return
+    if (!user) {
+      setLoading(false)
+      return
+    }
+    setLoading(true)
     createCheckoutSession()
-  }, [planDetails, router, createCheckoutSession])
+  }, [planDetails, router, createCheckoutSession, authReady, user])
 
   if (!planDetails) return null
 
@@ -147,7 +147,7 @@ export default function CheckoutPage() {
               <span>
                 {user?.email
                   ? `Signed in as ${user.email}`
-                  : "Sign in anytime with Google to sync your cloud vault."}
+                  : "Sign in with Google to buy."}
               </span>
             </div>
           </div>
@@ -163,38 +163,15 @@ export default function CheckoutPage() {
               <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
                 <EmbeddedCheckout className="min-h-[420px]" />
               </EmbeddedCheckoutProvider>
-            ) : stripeUnavailable ? (
-              <div className="py-10 text-center space-y-4">
-                <Sparkles className="h-8 w-8 text-[#C9A227] mx-auto" />
-                <h2 className="font-serif text-2xl font-bold text-white">
-                  Instant Workspace Access Enabled
-                </h2>
-                <p className="text-sm text-white/60 max-w-md mx-auto leading-relaxed">
-                  Stripe billing keys are not connected in this preview environment yet, so you can draft contracts, test all 30 templates, and send e-signatures immediately in the Contract Agent.
-                </p>
-                <div className="pt-2 flex flex-wrap justify-center gap-3">
-                  <Button
-                    asChild
-                    className="bg-[#CC0000] hover:bg-[#b30000] text-white font-semibold"
-                  >
-                    <Link
-                      href={
-                        contractSlug
-                          ? `/generate?template=${encodeURIComponent(contractSlug)}`
-                          : "/generate"
-                      }
-                    >
-                      Open Contract Agent
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="border-white/15 bg-transparent text-white hover:bg-white/10"
-                  >
-                    <Link href="/dashboard">Go to Vault Dashboard</Link>
-                  </Button>
-                </div>
+            ) : !user ? (
+              <div className="py-16 text-center space-y-4">
+                <p className="text-sm text-white/70">Sign in with Google first, so your purchase is saved to your account.</p>
+                <Button
+                  onClick={() => signInWithGoogle()}
+                  className="bg-[#CC0000] hover:bg-[#b30000] text-white font-semibold"
+                >
+                  Continue with Google
+                </Button>
               </div>
             ) : (
               <div className="py-12 text-center space-y-4">

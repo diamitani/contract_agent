@@ -7,6 +7,9 @@ import {
   type ExternalSigner,
 } from "@/lib/esign/providers"
 
+import { getBuyer } from "@/lib/billing/auth"
+import { getEntitlement } from "@/lib/billing/entitlements"
+
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -43,6 +46,12 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const buyer = await getBuyer(request)
+    if (!buyer) return NextResponse.json({ error: "Sign in to send for signature" }, { status: 401 })
+    const paid = await getEntitlement(buyer)
+    if (!paid.membership && !paid.owned.length) {
+      return NextResponse.json({ error: "Purchase required to send for signature" }, { status: 402 })
+    }
     const body = (await request.json()) as {
       token?: string
       provider?: "native" | "opensign" | "documenso"

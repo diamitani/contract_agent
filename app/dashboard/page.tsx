@@ -33,6 +33,7 @@ import {
   type SignatureRequestRecord,
 } from "@/lib/firebase/contracts-repo"
 import { downloadContractPdf } from "@/lib/esign/pdf-export"
+import { authHeaders, ensurePaid } from "@/lib/billing/client"
 import { SendSignatureModal } from "@/components/send-signature-modal"
 
 type DashboardTab = "contracts" | "signatures" | "arsenal"
@@ -107,10 +108,12 @@ export default function DashboardPage() {
   }
 
   const handleDownloadDocx = async (contract: SavedContractRecord) => {
+    if (!(await ensurePaid(contract.templateSlug || contract.id))) return
     const res = await fetch("/api/agent/render", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
       body: JSON.stringify({
+        contract_key: contract.templateSlug || contract.id,
         title: contract.title,
         contract_content: contract.content,
       }),
@@ -362,7 +365,9 @@ export default function DashboardPage() {
                           <Button
                             type="button"
                             size="sm"
-                            onClick={() => setSendingContract(contract)}
+                            onClick={async () => {
+                              if (await ensurePaid(contract.templateSlug || contract.id)) setSendingContract(contract)
+                            }}
                             className="h-8 bg-[#CC0000] hover:bg-[#b30000] text-white text-xs font-semibold"
                           >
                             <Send className="h-3.5 w-3.5 mr-1.5" />
@@ -382,12 +387,10 @@ export default function DashboardPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            onClick={() =>
-                              downloadContractPdf({
-                                title: contract.title,
-                                content: contract.content,
-                              })
-                            }
+                            onClick={async () => {
+                              if (!(await ensurePaid(contract.templateSlug || contract.id))) return
+                              await downloadContractPdf({ title: contract.title, content: contract.content })
+                            }}
                             className="h-8 border-white/15 bg-transparent text-white text-xs"
                           >
                             <Download className="h-3.5 w-3.5 mr-1" />

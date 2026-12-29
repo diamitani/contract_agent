@@ -39,6 +39,7 @@ import { buildArsenalPrefill, buildBrandingHeader } from "@/lib/contract-arsenal
 import { useFirebase } from "@/lib/firebase/provider"
 import { createSavedContract } from "@/lib/firebase/contracts-repo"
 import { downloadContractPdf } from "@/lib/esign/pdf-export"
+import { authHeaders, ensurePaid } from "@/lib/billing/client"
 import { SendSignatureModal } from "@/components/send-signature-modal"
 
 type WorkspaceTab = "form" | "chat" | "review" | "output"
@@ -443,6 +444,7 @@ function ContractAgentWorkspace() {
 
   const handleDownloadPdf = async () => {
     if (!draftResult) return
+    if (!(await ensurePaid(draftResult.template_slug || activeTemplate.slug))) return
     setDownloadingPdf(true)
     try {
       await downloadContractPdf({
@@ -456,12 +458,14 @@ function ContractAgentWorkspace() {
 
   const handleDownloadDocx = async () => {
     if (!draftResult) return
+    if (!(await ensurePaid(draftResult.template_slug || activeTemplate.slug))) return
     setDownloadingDocx(true)
     try {
       const res = await fetch("/api/agent/render", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({
+          contract_key: draftResult.template_slug || activeTemplate.slug,
           title: draftResult.template_name,
           contract_content: draftResult.content,
           parties: activeTemplate.parties,
@@ -485,6 +489,7 @@ function ContractAgentWorkspace() {
 
   const handleCopyContract = async () => {
     if (!draftResult) return
+    if (!(await ensurePaid(draftResult.template_slug || activeTemplate.slug))) return
     await navigator.clipboard.writeText(draftResult.content)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
@@ -1320,7 +1325,9 @@ function ContractAgentWorkspace() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
-                      onClick={() => setSignModalOpen(true)}
+                      onClick={async () => {
+                        if (await ensurePaid(draftResult.template_slug || activeTemplate.slug)) setSignModalOpen(true)
+                      }}
                       className="h-9 bg-[#CC0000] hover:bg-[#b30000] text-white font-semibold text-xs"
                     >
                       <Send className="h-3.5 w-3.5 mr-1.5" />

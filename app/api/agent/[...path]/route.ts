@@ -17,6 +17,9 @@ import { loadSkills, WORK_MODES } from "@/lib/agent/skills"
 import { AGENT_NAME } from "@/lib/agent/soul"
 import { getActiveLLMProviderSummary } from "@/lib/agent/llm"
 
+import { getBuyer } from "@/lib/billing/auth"
+import { claimContract } from "@/lib/billing/entitlements"
+
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -254,6 +257,12 @@ export async function POST(
     }
 
     if (route === "render") {
+      const buyer = await getBuyer(request)
+      if (!buyer) return NextResponse.json({ error: "Sign in to download" }, { status: 401 })
+      const contractKey = String(body.contract_key || "")
+      if (!contractKey || !(await claimContract(buyer, contractKey))) {
+        return NextResponse.json({ error: "Purchase required to download" }, { status: 402 })
+      }
       const contractContent = String(body.contract_content || "").trim()
       if (!contractContent) {
         return NextResponse.json({ error: "contract_content is required" }, { status: 400 })

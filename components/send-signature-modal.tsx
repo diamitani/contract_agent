@@ -1,5 +1,6 @@
 "use client"
 
+import { authHeaders } from "@/lib/billing/client"
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import {
@@ -150,7 +151,7 @@ export function SendSignatureModal({
       if (chosenProvider === "opensign") {
         const extRes = await fetch("/api/signatures/send", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(await authHeaders()) },
           body: JSON.stringify({
             provider: "opensign",
             contractTitle,
@@ -186,7 +187,7 @@ export function SendSignatureModal({
         const signingUrl = `${origin}/sign/${envelope.token}`
         await fetch("/api/signatures/send", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(await authHeaders()) },
           body: JSON.stringify({
             token: envelope.token,
             provider: "native",
