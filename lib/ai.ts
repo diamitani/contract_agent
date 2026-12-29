@@ -223,7 +223,7 @@ export async function generateWithFallback(options: GenerateOptions): Promise<{
 
   // Fallback to Gemini
   const gemini = getGeminiClient()
-  const models = ["gemini-2.0-flash-exp", "gemini-1.5-flash", "gemini-1.5-pro"]
+  const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]
 
   let lastError: Error | null = null
 
@@ -345,7 +345,7 @@ export async function generateChat(options: {
 
   try {
     const result = await generateText({
-      model: gemini("gemini-2.0-flash-exp"),
+      model: gemini("gemini-3.5-flash-lite"),
       system: systemPrompt,
       prompt: conversationPrompt + "\n\nAssistant:",
       // @ts-ignore
@@ -359,7 +359,7 @@ export async function generateChat(options: {
     // Try fallback model
     try {
       const result = await generateText({
-        model: gemini("gemini-1.5-flash"),
+        model: gemini("gemini-3.5-flash-lite"),
         system: systemPrompt,
         prompt: conversationPrompt + "\n\nAssistant:",
         // @ts-ignore
@@ -444,7 +444,7 @@ export async function callGeminiDirect(options: {
 
   try {
     const result = await generateText({
-      model: gemini("gemini-2.0-flash-exp"),
+      model: gemini("gemini-3.5-flash-lite"),
       system: systemPrompt,
       prompt,
       // @ts-ignore
@@ -456,7 +456,7 @@ export async function callGeminiDirect(options: {
     // Try fallback
     console.error("[AI] Gemini direct error, trying fallback:", error)
     const result = await generateText({
-      model: gemini("gemini-1.5-flash"),
+      model: gemini("gemini-3.5-flash-lite"),
       system: systemPrompt,
       prompt,
       // @ts-ignore

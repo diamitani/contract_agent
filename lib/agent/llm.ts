@@ -36,7 +36,7 @@ async function callVercelAIGateway(options: {
 
   const primaryModel = process.env.AI_GATEWAY_MODEL || "openai/gpt-4o-mini"
   const candidateModels = Array.from(
-    new Set([primaryModel, "google/gemini-2.0-flash", "openai/gpt-4o-mini"]),
+    new Set([primaryModel, "google/gemini-3.5-flash-lite", "openai/gpt-4o-mini"]),
   )
 
   const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
@@ -104,7 +104,7 @@ async function callGeminiServer(options: {
     )
   }
 
-  const model = "gemini-4-hydrogen"
+  const model = process.env.AGENT_GEMINI_MODEL || "gemini-3.5-flash-lite"
   const historyTranscript = (options.history || [])
     .slice(-10)
     .map((m) => `${m.role === "user" ? "User" : "Agent"}: ${m.content}`)
@@ -149,7 +149,7 @@ export async function callAgentLLM(options: {
     if (gwResult) return gwResult
   }
 
-  // 2. Built-in server-side Gemini free-tier model (gemini-4-hydrogen)
+  // 2. Built-in server-side Gemini free-tier model (gemini-3.5-flash-lite)
   return callGeminiServer(options)
 }
 
@@ -163,7 +163,7 @@ export function getActiveLLMProviderSummary(): {
   const primary = vercelGatewayConfigured
     ? `Vercel AI Gateway (${process.env.AI_GATEWAY_MODEL || "openai/gpt-4o-mini"})`
     : geminiConfigured
-      ? "Gemini (gemini-4-hydrogen)"
+      ? "Gemini (gemini-3.5-flash-lite)"
       : "Template Engine (No API Key)"
 
   return { primary, vercelGatewayConfigured, geminiConfigured }

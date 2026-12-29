@@ -183,7 +183,7 @@ IMPORTANT:
 
     try {
         const result = await generateText({
-          model: gemini("gemini-1.5-flash"),
+          model: gemini("gemini-3.5-flash-lite"),
           system: agentPrompt("Analyze an uploaded contract. Respond with the JSON object only."),
           prompt: analysisPrompt,
           // @ts-ignore
@@ -214,7 +214,7 @@ IMPORTANT:
       // Try fallback model
       try {
         const result = await generateText({
-          model: gemini("gemini-1.5-flash"),
+          model: gemini("gemini-3.5-flash-lite"),
           system: agentPrompt("Analyze an uploaded contract. Respond with the JSON object only."),
           prompt: analysisPrompt,
         // @ts-ignore
