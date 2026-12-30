@@ -1,3 +1,4 @@
+import { aiHeld, AI_HELD_MESSAGE } from "@/lib/ai-hold"
 import { NextRequest, NextResponse } from "next/server"
 import { generateChat } from "@/lib/ai"
 import { agentPrompt } from "@/lib/agent/identity"
@@ -7,6 +8,7 @@ import { agentPrompt } from "@/lib/agent/identity"
  * Uses conversational AI to guide users through complex legal forms
  */
 export async function POST(request: NextRequest) {
+  if (aiHeld()) return NextResponse.json({ error: AI_HELD_MESSAGE }, { status: 503 })
   try {
     const body = await request.json()
     const { message, history, contractType, contractName, currentField, allFields, formData } = body

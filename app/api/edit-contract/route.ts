@@ -1,3 +1,4 @@
+import { aiHeld, AI_HELD_MESSAGE } from "@/lib/ai-hold"
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { generateWithFallback } from "@/lib/ai"
@@ -5,6 +6,7 @@ import { agentPrompt } from "@/lib/agent/identity"
 import { getCurrentUser } from "@/lib/auth/current-user"
 
 export async function POST(request: NextRequest) {
+  if (aiHeld()) return NextResponse.json({ error: AI_HELD_MESSAGE }, { status: 503 })
   try {
     const { contractText, instruction, history } = await request.json()
 

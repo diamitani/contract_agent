@@ -1,3 +1,4 @@
+import { aiHeld, AI_HELD_MESSAGE } from "@/lib/ai-hold"
 import { type NextRequest, NextResponse } from "next/server"
 import { createGoogleGenerativeAI } from "@ai-sdk/google"
 import { generateText } from "ai"
@@ -87,6 +88,7 @@ async function extractTextFromFile(buffer: ArrayBuffer, contentType: string, fil
 }
 
 export async function POST(request: NextRequest) {
+  if (aiHeld()) return NextResponse.json({ error: AI_HELD_MESSAGE }, { status: 503 })
   try {
     const { fileId, storagePath } = await request.json()
 

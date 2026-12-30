@@ -235,6 +235,8 @@ export async function runAgent(req: AgentRequest): Promise<AgentResult> {
     } else if (mode === "draft" && template && deliver !== "chat") {
       const r = await runAgentDraft({ templateSlug: template.slug, fields: stringFields(req.fields), userIsArtist: req.userIsArtist, branding: req.branding })
       legacy = r; text = r.content; model = r.model_used
+      const notes = (req.chatInput || message).trim()
+      if (notes) text += `\n\n## Your notes, not yet drafted\n[TO CONFIRM: add these terms by hand: ${notes.replace(/[\[\]]/g, "").slice(0, 600)}]`
     } else {
       throw err
     }

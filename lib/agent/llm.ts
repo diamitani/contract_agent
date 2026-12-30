@@ -1,3 +1,4 @@
+import { aiHeld, AI_HELD_MESSAGE } from "../ai-hold"
 import { GoogleGenAI, ThinkingLevel } from "@google/genai"
 
 export interface AgentLLMResult {
@@ -97,6 +98,7 @@ async function callGeminiServer(options: {
   history?: AgentChatMessage[]
   fastMode?: boolean
 }): Promise<AgentLLMResult> {
+  if (aiHeld()) throw new Error(AI_HELD_MESSAGE)
   const ai = getGeminiClient()
   if (!ai) {
     throw new Error(

@@ -1,3 +1,4 @@
+import { aiHeld, AI_HELD_MESSAGE } from "./ai-hold"
 import { generateText } from "ai"
 import { createGoogleGenerativeAI } from "@ai-sdk/google"
 import { createOpenAI } from "@ai-sdk/openai"
@@ -19,6 +20,7 @@ function getOpenRouterClient() {
 }
 
 function getGeminiClient() {
+  if (aiHeld()) throw new Error(AI_HELD_MESSAGE)
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || GEMINI_API_KEY
 
   if (!key) {

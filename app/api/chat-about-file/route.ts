@@ -1,3 +1,4 @@
+import { aiHeld, AI_HELD_MESSAGE } from "@/lib/ai-hold"
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { generateChat } from "@/lib/ai"
@@ -6,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/current-user"
 import { getUserProfile } from "@/lib/cosmos/store"
 
 export async function POST(request: NextRequest) {
+  if (aiHeld()) return NextResponse.json({ error: AI_HELD_MESSAGE }, { status: 503 })
   try {
     const { fileId, message, context, history, analysis } = await request.json()
 

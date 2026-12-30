@@ -1,8 +1,10 @@
+import { aiHeld, AI_HELD_MESSAGE } from "@/lib/ai-hold"
 import { type NextRequest, NextResponse } from "next/server"
 import { generateWithFallback } from "@/lib/ai"
 import { agentPrompt } from "@/lib/agent/identity"
 
 export async function POST(request: NextRequest) {
+  if (aiHeld()) return NextResponse.json({ error: AI_HELD_MESSAGE }, { status: 503 })
   try {
     const { contractName, contractType, description, fields } = await request.json()
 
